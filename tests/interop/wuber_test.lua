@@ -5,7 +5,7 @@ local H, test, eq, ok = T.H, T.test, T.eq, T.ok
 if not H.ADDONS.Wuber then print("(tests/interop: WUBER_DIR is not set, not run)") return end
 ok(H.exists(H.ADDONS.Wuber .. "/Wuber.toc"), "WUBER_DIR holds no Wuber.toc: " .. H.ADDONS.Wuber)
 
-local DRIVER, RIDER, PRICE = "Dora Lock", "Rita Rode", 6000
+local DRIVER, RIDER, PRICE = "Dora Lock", "Rita Rode", 15000
 
 local function client(w, addon, name, opts)
 	opts.addons = { addon }
@@ -158,7 +158,7 @@ test("interop: a Wuber driver's mark and hour change nothing on a Hailstone ride
 	T.settle(w)
 	r.W.UI.Toggle(true)
 	d.W.db.wuberHourAuto = true
-	T.goOnline(d, { price = 6000 })
+	T.goOnline(d, { price = 15000 })
 	T.goOnline(e, { price = 5500 })
 	w:advance(90)
 	eq(#r.W.DriversSorted(), 2, "both are listed")
@@ -166,4 +166,60 @@ test("interop: a Wuber driver's mark and hour change nothing on a Hailstone ride
 	eq(r.W.DriverList.Sorted("ready")[1].name, "Bob Stone")
 	eq(r.W.DriverList.Sorted("best")[1].name, "Bob Stone")
 	T.clean(w)
+end)
+
+-- Food and water between the two: ordered, taken, handed over and paid; and cancelled.
+local MAGE = "Mia Frost"
+local function foodPair(mageAddon, buyerAddon)
+	local w = T.newWorld()
+	local m = client(w, mageAddon, MAGE, { spot = "Orgrimmar", class = "MAGE" })
+	local b = client(w, buyerAddon, RIDER, { spot = "Orgrimmar", class = "WARRIOR", money = 200000 })
+	T.settle(w)
+	b.W.UI.Toggle(true)
+	m:setBag(5350, 40)
+	m.W.Eats.SignUp()
+	m.W.Eats.SetFee(PRICE)
+	m.W.Eats.SetDelivering(true)
+	w:advance(5)
+	local id, why = b.W.Eats.PlaceOrder(b.W.Key(MAGE), { { item = "w", stacks = 1 } })
+	ok(type(id) == "string", "the order went out: " .. tostring(why))
+	ok(waitFor(w, function() return m.W.Eats.Order(id) ~= nil end, 10), "the Mage has it")
+	return w, m, b, id
+end
+
+test("interop: food from a Mage on the other addon: ordered, handed over, paid", function()
+	for _, p in ipairs({ { "Wuber", "Hailstone" }, { "Hailstone", "Wuber" } }) do
+		local w, m, b, id = foodPair(p[1], p[2])
+		ok(m.W.Eats.AcceptOrder(id), p[1] .. " Mage takes it")
+		ok(waitFor(w, function() local o = b.W.Eats.Order(id) return o and o.state == "accepted" end, 10), p[2] .. " buyer hears it")
+		eq(b.W.Eats.Order(id).fee, PRICE, "at the Mage's price")
+		w:advance(3)
+		local before = w:player(MAGE).money
+		ok(w:openTrade(m, b), "the trade opens")
+		w:advance(1)
+		w:tradeItem(m, 1, 5350, 20)
+		w:tradeMoney(b, PRICE)
+		w:advance(1)
+		w:tradeAccept(b) w:tradeAccept(m)
+		w:advance(5)
+		eq(w:player(MAGE).money - before, PRICE, "the gold went over")
+		for _, c in ipairs({ m, b }) do
+			ok(waitFor(w, function() local o = c.W.Eats.Order(id) return o == nil or o.state == "delivered" or o.state == "done" end, 15),
+				"delivered for " .. c.player.name .. ": " .. tostring(c.W.Eats.Order(id) and c.W.Eats.Order(id).state))
+		end
+		T.clean(w)
+	end
+end)
+
+test("interop: a food order cancelled by the buyer ends for the Mage too", function()
+	for _, p in ipairs({ { "Wuber", "Hailstone" }, { "Hailstone", "Wuber" } }) do
+		local w, m, b, id = foodPair(p[1], p[2])
+		m.W.Eats.AcceptOrder(id)
+		w:advance(3)
+		b.W.Eats.CancelOrder(id)
+		w:advance(5)
+		local o = m.W.Eats.Order(id)
+		ok(o == nil or (o.state ~= "accepted" and o.state ~= "waiting"), p[1] .. " Mage: " .. tostring(o and o.state))
+		T.clean(w)
+	end
 end)
