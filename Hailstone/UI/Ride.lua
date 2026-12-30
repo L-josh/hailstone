@@ -448,7 +448,7 @@ local function refresh()
 	list:SetShown(on and not at)
 	people:SetShown(on and at ~= nil)
 	block:SetText(on and W.InCombat() and L["In combat"] or "")
-	local looking = W.Looking() and on -- (Warlocks are still coming in)
+	local looking = W.Looking and W.Looking() and on -- (Warlocks are still coming in; Net.Keep is a new file: missing until the game is started again)
 	seek:Hide()
 	if not on then
 		want:Set(nil)
