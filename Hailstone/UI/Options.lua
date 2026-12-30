@@ -50,12 +50,8 @@ local function sharedButton()
 	if not (lib and lib.Register and lib.Refresh) then return end
 	local place = setmetatable({}, { __index = function(_, k) return SAVED[k] and W.db[SAVED[k]] end,
 		__newindex = function(_, k, v) if SAVED[k] then W.db[SAVED[k]] = v end end })
-	pcall(lib.Register, lib, "Hailstone", { type = "launcher", icon = "Interface\\RaidFrame\\Raid-Icon-SummonPending", OnClick = click, OnEnter = tip, OnLeave = untip }, place)
+	pcall(lib.Register, lib, "Hailstone", { type = "launcher", icon = UI.LOGO, OnClick = click, OnEnter = tip, OnLeave = untip }, place)
 	local b = lib:GetMinimapButton("Hailstone")
-	if b and b.icon and K.HasAtlas("RaidFrame-Icon-SummonPending") then
-		b.icon.UpdateCoord = function() end -- (it cuts the edge off a plain picture; this one is part of a sheet)
-		b.icon:SetAtlas("RaidFrame-Icon-SummonPending")
-	end
 	if b then shared = lib end
 	return b
 end
@@ -74,10 +70,10 @@ local function buildButton()
 	back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
 	back:SetSize(20, 20)
 	back:SetPoint("TOPLEFT", 7, -5)
-	local face = CreateFrame("Frame", nil, button)
+	local face = button:CreateTexture(nil, "ARTWORK")
 	face:SetSize(20, 20)
 	face:SetPoint("TOPLEFT", 7, -5)
-	UI.StoneFace(face)
+	face:SetTexture(UI.LOGO)
 	local top = CreateFrame("Frame", nil, button)
 	top:SetAllPoints()
 	local ring = top:CreateTexture(nil, "OVERLAY")

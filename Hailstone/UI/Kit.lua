@@ -10,7 +10,7 @@ W.UI = UI
 UI.state = { screens = {}, tab = "Ride" }
 Mod.ui = UI.state
 
-UI.STONE = "Interface\\Icons\\INV_Misc_Rune_06"
+UI.LOGO = "Interface\\AddOns\\Hailstone\\Art\\Logo"
 UI.C = {
 	gold = { 1, 0.82, 0 }, white = { 1, 1, 1 }, quiet = { 0.64, 0.61, 0.56 }, cream = { 0.95, 0.9, 0.75 }, off = { 0.5, 0.5, 0.5 },
 	green = { 0.1, 1, 0.1 }, here = { 0.25, 0.75, 0.25 }, red = { 1, 0.125, 0.125 }, live = { 0.45, 0.85, 1 }, idle = { 0.8, 0.76, 0.68 },

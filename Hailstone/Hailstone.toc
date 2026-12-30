@@ -7,7 +7,7 @@
 ## SavedVariables: HailstoneDB
 ## OptionalDeps: OpenMap
 ## Category: Transportation
-## IconTexture: Interface\Icons\INV_Misc_Rune_06
+## IconTexture: Interface\AddOns\Hailstone\Art\Logo
 ## AddonCompartmentFunc: HailstoneOnCompartmentClick
 ## AddonCompartmentFuncOnEnter: HailstoneOnCompartmentEnter
 ## AddonCompartmentFuncOnLeave: HailstoneOnCompartmentLeave
