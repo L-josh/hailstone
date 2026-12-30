@@ -190,7 +190,7 @@ if scene:find("^call") then
 end
 if scene:find("^test_") then -- /hail test
 	me.api.SlashCmdList.HAILSTONE("test")
-	local role = ({ test_rider = "Rider", test_lock = "Warlock", test_mage = "Mage", test_click = "Clicker", test_group = "Group", test_called = "Called Warlock", test_want = "Requested Warlock", test_all = "All pop-ups", test_over = "All pop-ups", test_none = "Rider", test_looking = "Rider", test_found = "Rider", test_lockmap = "Requested Warlock" })[scene]
+	local role = ({ test_rider = "Rider", test_lock = "Warlock", test_mage = "Mage", test_click = "Clicker", test_on = "Clicker", test_group = "Group", test_called = "Called Warlock", test_want = "Requested Warlock", test_all = "All pop-ups", test_over = "All pop-ups", test_none = "Rider", test_looking = "Rider", test_found = "Rider", test_lockmap = "Requested Warlock" })[scene]
 	me:clickOn(me.env.HailstoneTest.roles[role])
 	w:advance(1)
 	if role == "Mage" then me:clickOn(me:findText("^Start$")[1]) w:advance(8) end
@@ -201,7 +201,8 @@ if scene:find("^test_") then -- /hail test
 		me.W.Drive.Invite(me.W.Drive.Sorted()[1])
 		w:advance(15)
 	end
-	if role == "Clicker" then me.W.Jobs.SetOn(true) UI.Hide() w:advance(6) end
+	if role == "Clicker" and scene == "test_on" then me:clickOn(me:findText(me.W.L["Sign up"], false, true)[1]) end
+	if role == "Clicker" and scene ~= "test_on" then me.W.Jobs.SetOn(true) UI.Hide() w:advance(6) end
 	if role == "Group" then UI.OpenCall(true) end
 	if role == "Requested Warlock" then w:advance(2) end
 	if scene == "test_lockmap" then UI.Open("Drive") end

@@ -1,6 +1,7 @@
 -- Module: UI.Strip
--- Purpose: The small bar while something is under way and the window is shut, and the cards that ask something.
--- API: UI.Strip() (draws, or hides, it), UI.Shrink() (the window makes way for the bar), UI.StripSlot() (where the driver's big button lies), HailstoneStrip (the bar)
+-- Purpose: The small bar while something is under way and the window is shut, and the cards that ask something. Who only
+--   waits for work sees nothing: the bar comes when there is something to do.
+-- API: UI.Strip() (draws, or hides, it), UI.Shrink() (the window makes way for the bar), UI.NowOn(title, on) (signed up: it makes way), UI.StripSlot() (where the driver's big button lies), HailstoneStrip (the bar)
 
 local _, W = ...
 W.Module("UI.Strip", { "UI.Kit", "UI.Secure", "UI.Map", "UI.Progress", "UI.Drive" })
@@ -194,10 +195,6 @@ local function drive(kind)
 		bar.title:SetText(W.PlaceLabel(UI.Wanting().place))
 		bar.sub:SetText(L["Looking for a Warlock"] .. "  " .. UI.WantClock())
 		right(nil, { cancel = function() W.Bounty.Cancel() end })
-	elseif kind == "click" then
-		bar.icon.tex:SetTexture(UI.OfferIcon("summon"))
-		bar.title:SetText(L["Clicker"])
-		bar.sub:SetText(L["Waiting for a Warlock"])
 	elseif kind == "job" then
 		local my = W.Jobs.My()
 		local text, tint = UI.ClickerNow()
@@ -263,6 +260,29 @@ local function drive(kind)
 	end
 end
 
+-- Is there something for me to do, or to know? Waiting for a rider, an order or the next portal is no reason for a bar.
+local function busy(kind)
+	local DR = W.Drive
+	if kind == "job" then return not W.Jobs.My().joined or UI.ClickerNow() ~= nil end
+	if kind == "mage" then return #UI.Queue() > 0 or select(2, UI.MagePause()) == "rune" end
+	if kind ~= "lock" then return true end
+	if DR.Role() == "helper" then return UI.ClickerNow() ~= nil end
+	if DR.UnfinishedCount() > 0 or W.Jobs.Calling() or due() then return true end
+	for _, c in ipairs(DR.Sorted()) do if c.state == "lead" then return true end end -- (asked by whisper, not on the list yet)
+	local why = not DR.IsPaused() and not DR.Roam() and DR.AutoPauseReason()
+	return why == "crew" or why == "shards"
+end
+
+local watch = CreateFrame("Frame") -- (looks once a second while I am on and the bar is away)
+watch:Hide()
+local waited = 0
+watch:SetScript("OnUpdate", function(_, dt)
+	waited = waited + dt
+	if waited < 1 then return end
+	waited = 0
+	UI.Strip()
+end)
+
 function UI.Strip()
 	if not W.loggedIn then return end
 	local on = not UI.IsShown() and W.db.strip ~= false and W.db.rideStrip ~= false
@@ -274,7 +294,10 @@ function UI.Strip()
 	if on and not j and UI.CallWork() then kind = "call" end
 	if on and not j and not kind then j, tab = UI.FoodJourney(), "Food" end
 	if on and not j and not kind and due() then kind = "pay" end
-	if on and not j and not kind then kind = W.Call.State() and "calling" or W.Jobs.On() and "click" or UI.Wanting() and "want" or nil end
+	if on and not j and not kind then kind = W.Call.State() and "calling" or UI.Wanting() and "want" or nil end
+	local idle = kind and not busy(kind)
+	watch:SetShown(idle == true)
+	if idle then kind = nil end
 	if not (j or kind) then
 		if bar then bar:Hide() end
 		return dock(false)
@@ -290,6 +313,15 @@ function UI.Shrink()
 	if not UI.IsShown() or W.db.strip == false or W.db.rideStrip == false then return end
 	UI.Hide()
 	UI.Strip()
+end
+
+-- Signed up, or online: the window makes way, a word says so for a moment, and nothing more shows until there is work.
+-- With pop-ups or the bar turned off the window stays: the work would come unseen.
+function UI.NowOn(title, on)
+	if not UI.IsShown() or W.db.strip == false or W.db.rideStrip == false or W.db.onlyWhenOpened then return end
+	UI.Hide()
+	UI.Strip()
+	UI.Card({ id = "on", note = true, title = title, sub = L["Hailstone pops up when you're needed"], untilAt = W.Now() + 6, buttons = {}, alive = on })
 end
 
 ---------------------------------------------------------------------------

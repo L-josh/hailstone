@@ -4,7 +4,7 @@ Each story is played from start to end by made-up players in a small copy of the
 
 Run: `lua5.1 tests/run.lua --files=stories`
 
-297 stories, all passing on 2026-12-31.
+303 stories, all passing on 2026-12-31.
 
 Beside them, AI players use the addon like people who have never seen it: [PLAY.md](../tests/PLAY.md). What they find becomes a story.
 
@@ -183,6 +183,15 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 
 ## Clicker and group
 
+[on_test](../tests/stories/on_test.lua)
+
+- A clicker signs up: a note, nothing until a Warlock calls, then the pop-up, and the bar only to click
+- A note about being signed up goes with a click, and with Stop
+- A clicker with pop-ups off keeps the window: an offer would come unseen
+- A Warlock starts: a note, nothing while nobody books, the bar when a rider does, gone when they are paid and away
+- A Warlock's clicker walks off while nobody books: the bar comes to say so, and goes when they are back
+- A Mage starts: a note, nothing until somebody asks for a portal
+
 [clicker_test](../tests/stories/clicker_test.lua)
 
 - A clicker signs up, gets the offer, joins, clicks and is paid
@@ -237,7 +246,7 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - 17 a clicker who walks off is told, and so is the Warlock
 - 18 Click the portal is a line that comes with the portal and goes with the click
 - 19 Start takes the clickers who already stand here
-- 19 with nobody here the bar says so
+- 19 with nobody booked there is no bar; Hire early is in the window
 - R1 a Warlock open for riders who takes a call: the group is paid for once, and riders wait
 - R1 a Warlock who has a rider gets no call
 - R3 Cancel after a summon asks, and the debt stays on both sides
@@ -256,7 +265,7 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - R17 Hire pressed again asks those who missed it at once
 - R17 nobody answers: told within about two minutes
 - R18 a friend with Hailstone in the group is a clicker without a question
-- R19 a Warlock who logs off is Offline, and what they owe stays on the bar
+- R19 a Warlock who logs off is Offline, and the bar says what they owe
 
 ## Mage
 

@@ -162,6 +162,7 @@ test("test mode: a Mage's portals and food", world("WARRIOR", function(m)
 	ok(o, "someone wants food")
 	W.Eats.AcceptOrder(o.id)
 	for _, r in ipairs({ unpack(P.Riders()) }) do P.Remove(r) end
+	W.UI.Open("Drive")
 	W.UI.Refresh(true)
 	w:advance(0.6)
 	for _ = 1, 3 do m.press("^Conjure ") end

@@ -1303,6 +1303,10 @@ function DR.BuildButton()
 	-- "every control has a tip" walk
 	b.wuberTip = { title = W.L["The big button"], text = W.L["Does what it says: one click, one step."], own = true }
 	b:SetScript("OnEnter", function(self) W.Safe("drive tooltip", tooltip, self) end)
+	b:HookScript("OnHide", function(self) -- (gone from under the mouse: its tooltip goes along)
+		local tip = self.tip
+		if tip and tip.IsOwned and tip:IsOwned(self) then tip:Hide() end
+	end)
 	b:SetScript("OnLeave", function(self)
 		if self.tip and self.tip:GetOwner() == self then self.tip:Hide() end
 	end)

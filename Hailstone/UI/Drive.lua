@@ -343,6 +343,7 @@ local function buildLock(f)
 	lock.owed = K.List(lock, 4, -374, 300, 92, 46, UI.OwedRow, UI.FillOwed)
 	lock.go = K.Big(lock, 300, 40, function()
 		D.SetOnline(true)
+		if DR.IsOpen() then UI.NowOn(L["Your offer is online"], DR.IsOpen) end
 	end)
 	lock.go:SetPoint("BOTTOM", 0, 8)
 	lock.go:Set(L["Start"], true)
@@ -483,6 +484,7 @@ local function buildClick(f)
 		else
 			local ok, why = J.SetOn(true)
 			if ok == false then UI.Toast(L[NOT[why or ""] or "Not connected"], "warn") else W.Sound("open") end
+			if J.On() then UI.NowOn(L["You're signed up"], J.On) end
 		end
 		UI.Refresh(true)
 	end)
@@ -584,7 +586,10 @@ local function buildMage(f)
 	head(mage, L["Price per order"], -284)
 	mage.fee = K.MoneyBox(mage, 4, -302, function() return E() and E().Fee() end, function(v) if E() and v > 0 then E().SetFee(v) end end)
 	mage.accept = acceptBox(mage, -358)
-	mage.go = K.Big(mage, 300, 40, function() openMage(true) end)
+	mage.go = K.Big(mage, 300, 40, function()
+		openMage(true)
+		if mageOpen() then UI.NowOn(L["Your offer is online"], mageOpen) end
+	end)
 	mage.go:SetPoint("BOTTOM", 0, 8)
 end
 

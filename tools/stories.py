@@ -5,7 +5,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GROUPS = [
     ("Rider", ["rider_test", "money_test", "any_price_test", "chat_offers_test", "languages_test"]),
     ("Warlock", ["warlock_test", "gather_test", "warlock_fixes_test"]),
-    ("Clicker and group", ["clicker_test", "group_test", "group_fixes_test"]),
+    ("Clicker and group", ["on_test", "clicker_test", "group_test", "group_fixes_test"]),
     ("Mage", ["mage_test", "find_mage_test", "mage_fixes_test"]),
     ("With and without Wuber's channels, each played three ways", ["own_channel_test"]),
 ]

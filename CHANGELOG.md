@@ -19,6 +19,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - A Warlock's clickers are filled in from the group by themselves.
 - Once you book, the window makes way for a small bar with the status and Cancel. Closing the window never cancels.
 - Pop-ups while the window is closed.
+- Sign up or start and the window closes. Nothing stays on the screen until there is work for you.
 - Call a Warlock: a group finds one nearby to summon who is missing.
 - Summon offers heard in chat are shared between players and marked "From chat".
 - Nine languages besides English. Towns and dungeons have their local names, on screen and in the search.

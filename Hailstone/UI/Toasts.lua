@@ -1,6 +1,7 @@
 -- Module: UI.Toasts
 -- Purpose: Short words from the addon. A plain one is the game's own line in the middle of the screen; one that asks
 --   something is a card with its buttons, up to four below each other.
+--   note = true: no buttons and no clock, a click puts it away
 -- API: UI.Toast(text, kind, onClick, sticky, buttons), UI.Card(card), UI.ToastShowing, UI.MayOpen, UI.WhenMayOpen
 --   card: { id, class or icon, title, titleClass, sub, subClass, right, untilAt (W.Now time), buttons = { { text, fn }, { text, fn } }, alive() }
 
@@ -83,8 +84,9 @@ local function build(i)
 		if not t then return end
 		local left = t.untilAt and t.untilAt - W.Now()
 		if left and left <= 0 or t.alive and not t.alive() then return close(self) end
-		self.clock:SetText(left and UI.Clock(left) or "")
+		self.clock:SetText(left and not t.note and UI.Clock(left) or "")
 	end)
+	box:SetScript("OnMouseUp", function(self) if self.card and self.card.note then close(self) end end)
 	box:Hide()
 	boxes[i] = box
 	place(i, box)
@@ -111,7 +113,8 @@ local function show(box, t)
 		if t.subClass then K.Class(box.sub, t.subClass) else box.sub:SetTextColor(1, 1, 1) end
 		if t.titleClass then K.Class(box.title, t.titleClass) else box.title:SetTextColor(C.gold[1], C.gold[2], C.gold[3]) end
 	end
-	box:SetHeight(card and 122 or 80 + math.max(12, W.Num(box.text:GetStringHeight()) or 12))
+	box.sub:SetWidth(t.note and 270 or 200)
+	box:SetHeight(t.note and 74 or card and 122 or 80 + math.max(12, W.Num(box.text:GetStringHeight()) or 12))
 	for i, b in ipairs(box.buttons) do
 		local it = t.buttons[i]
 		b:SetShown(it ~= nil)

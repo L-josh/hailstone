@@ -21,7 +21,7 @@ story("a Warlock types a price and presses Start without Enter: riders see that 
 	w:advance(1)
 	type_(lockUi(d).price.gold, "1")
 	type_(lockUi(d).price.silver, "0")
-	press(d, "^Start$")
+	P.start(d)
 	w:advance(2)
 	eq(d.W.Drive.char().price, 10000, "1g, not 1g 50s")
 end)
@@ -47,7 +47,7 @@ story("a Warlock always summons to where they stand, also with a place left over
 	local d = P.warlock(w, NYX, "Ratchet", { BOB, CAM })
 	press(d, "^Stop$")
 	d.W.Drive.char().dest = "Everlook"
-	press(d, "^Start$")
+	P.start(d)
 	w:advance(2)
 	eq(d.W.Drive.Dest(), "Ratchet", "the place")
 	mustSee(d, "^Ratchet")

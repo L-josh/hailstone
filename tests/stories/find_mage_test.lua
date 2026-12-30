@@ -448,7 +448,7 @@ local function hailMage(w)
 	m:setBag(17032, 5)
 	w:advance(20)
 	P.open(m, "Earn")
-	press(m, "^Start$")
+	P.start(m)
 	w:advance(1)
 	return m
 end

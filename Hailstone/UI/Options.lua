@@ -36,7 +36,7 @@ end
 local function tip(owner)
 	local n = 0
 	for _, o in ipairs(UI.Offers()) do if o.state == "open" or o.state == "busy" then n = n + 1 end end
-	K.Tip(owner, "Hailstone", UI.DriveView() and L["Your offer is online"] or W.Plural(n, "%d offer online", "%d offers online"))
+	K.Tip(owner, "Hailstone", UI.DriveView() and L["Your offer is online"] or W.Jobs.On() and L["You're signed up"] or W.Plural(n, "%d offer online", "%d offers online"))
 end
 
 local function click(_, which) if which == "RightButton" then UI.OpenOptions() else UI.Toggle() end end

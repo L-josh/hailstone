@@ -121,6 +121,12 @@ return function(T)
 	end
 	P.press = press
 
+	-- Start, or Sign up: the window makes way for a short note (stories/on_test); here it is opened again to look on
+	function P.start(c, what)
+		press(c, what or "^Start$")
+		if not c.W.UI.IsShown() then P.open(c, "Earn") end
+	end
+
 	-- /hail, then the word at the top of the window
 	function P.open(c, tab)
 		if not c.W.UI.IsShown() then
@@ -139,6 +145,12 @@ return function(T)
 	function P.bar(c)
 		local b = c.env.HailstoneStrip
 		return b ~= nil and H.visible(b)
+	end
+	-- on, but nothing to do: no window and no bar, and no button left behind
+	function P.quiet(c)
+		c.world:advance(1.2)
+		ok(not c.W.UI.IsShown() and not P.bar(c), "nothing on the screen")
+		ok(#c:findText("^Summon %a+$") == 0, "no button either")
 	end
 	-- after something was asked for: the window has shrunk to the bar; big: a press on the bar opens it again, for the whole view
 	function P.shrunk(c, big)
@@ -338,7 +350,7 @@ return function(T)
 		for _, n in ipairs(crew) do mustSee(d, "^" .. n:match("^%S+") .. "$") end
 		if copper then P.price(d, d.W.UIMod("UI.Drive").lock.price, copper) end
 		if not noStart then
-			press(d, "^Start$")
+			P.start(d)
 			w:advance(1)
 			mustSee(d, "^Stop$")
 			mustSee(d, "^Nobody waiting$")
@@ -355,7 +367,7 @@ return function(T)
 		local lock = d.W.UIMod("UI.Drive").lock
 		P.price(d, lock.price, fare)
 		P.price(d, lock.pay, pay)
-		press(d, "^Start$")
+		P.start(d)
 		w:advance(1)
 		mustSee(d, "^Stop$")
 		w:advance(15)

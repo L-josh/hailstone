@@ -13,7 +13,7 @@ local function mage(w, runes, ask)
 	w:advance(20)
 	if ask then P.option(m, "Auto-accept riders", false) end
 	P.open(m, "Earn")
-	press(m, "^Start$")
+	P.start(m)
 	w:advance(1)
 	mustSee(m, "^Stop$") mustSee(m, "^Nobody waiting$")
 	return m
@@ -158,7 +158,7 @@ story("a Mage says no", function(w)
 	press(r, "^Back$")
 	mustSee(r, "^Undercity$")
 	eq(r.player.group, nil, "in no group")
-	mustSee(m, "^Nobody waiting$")
+	P.quiet(m)
 end)
 
 story("a Mage says yes by the pop-up", function(w)
