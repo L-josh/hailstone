@@ -49,7 +49,7 @@ test("drive.service: SetPrice rounds, clamps up to the lowest fare and says so, 
 	local MIN = d.W.MIN_PRICE or 5000
 	local p, clamped = DR.SetPrice(MIN + 0.4)
 	eq(p, MIN, "rounded") eq(clamped, false, "not clamped") -- Service.lua:136
-	p, clamped = DR.SetPrice(1)
+	p, clamped = DR.SetPrice(0)
 	eq(p, MIN, "clamped up to the lowest fare") eq(clamped, true, "says so")
 	eq(DR.char().price, MIN, "saved")
 	p, clamped = DR.SetPrice(1e12)
@@ -67,12 +67,12 @@ test("drive.service: GO ONLINE opens (raising a too-low price), SETTINGS fires o
 	local MIN = d.W.MIN_PRICE or 5000
 	local fired = 0
 	d.W.Listen("SETTINGS", function(what) if what == "drive" then fired = fired + 1 end end)
-	DR.char().price = 1
+	DR.char().price = 0
 	local okO, why = DR.SetOpen(true)
 	eq(okO, true, "opened: " .. tostring(why))
 	eq(DR.char().drive, true, "saved: Open is W.Char().drive") -- Service.lua:95
 	eq(DR.IsOpen(), true, "open")
-	eq(DR.char().price, MIN, "a price under the lowest fare is raised") -- Service.lua:93
+	eq(DR.char().price, d.W.DEFAULT_PRICE, "no price: the one everybody starts with")
 	eq(fired, 1, "SETTINGS drive once")
 	DR.SetOpen(true)
 	eq(fired, 1, "no change, no SETTINGS") -- Service.lua:101

@@ -298,10 +298,10 @@ end
 local raised -- the price Hire set for a Warlock who had none of their own
 local function setHire(on)
 	local price = DR.char().price
-	if on and price == (W.MIN_PRICE or 5000) and price < 2 * J.Pay() then
+	if on and price == W.DEFAULT_PRICE and price < 2 * J.Pay() then
 		raised = DR.SetPrice(2 * J.Pay() + 10000)
 	elseif not on and raised then
-		if price == raised then DR.SetPrice(W.MIN_PRICE or 5000) end
+		if price == raised then DR.SetPrice(W.DEFAULT_PRICE) end
 		raised = nil
 	end
 	DR.SetRoam(on)

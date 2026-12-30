@@ -1020,7 +1020,7 @@ function heardBeacon(addr, name, key, f, proto, via, viaComm)
 	readPlace(d, f)
 	d.price = netInt(f[5], 0, NETK.MAX_PRICE, 0)
 	if d.price < W.MIN_PRICE then
-		-- below the network's lowest fare: not shown to riders at all
+		-- no price in it: a broken message (every price is shown)
 		fb.rejected[key] = now()
 		fb.saidWrong[key] = fb.rejected[key]
 		W.hiddenDrivers[key] = nil

@@ -38,7 +38,7 @@ function F.SetCity(c)
 	W.Char().mageCity = c and c[1] or nil
 	fire()
 end
-function F.Price() return math.max(W.MIN_PRICE, W.Int(W.Char().magePrice) or 5000) end
+function F.Price() return math.max(W.MIN_PRICE, W.Int(W.Char().magePrice) or W.DEFAULT_PRICE) end
 function F.SetPrice(v)
 	local was = F.Price()
 	W.Char().magePrice = math.max(W.MIN_PRICE, math.min(99999999, math.floor(tonumber(v) or 0)))

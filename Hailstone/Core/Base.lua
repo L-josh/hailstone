@@ -1,7 +1,7 @@
 -- Module: Core.Base
 -- Purpose: identity and constants (W.VERSION, PREFIX, CHANNEL), rulesets, secret-value guards (W.Plain/Str/Num),
 --   saved-settings defaults and W.InitDB / W.Char.
--- API: W.ADDON, Hailstone, W.VERSION, W.HAIL_VERSION, W.WireVersion, W.PREFIX, W.CHANNEL, W.PROTO, W.MIN_PRICE,
+-- API: W.ADDON, Hailstone, W.VERSION, W.HAIL_VERSION, W.WireVersion, W.PREFIX, W.CHANNEL, W.PROTO, W.MIN_PRICE, W.DEFAULT_PRICE,
 --   W.SCROLL_HOP_ON, W.SERVER_TYPES, W.RulesetOf, W.Ruleset, W.NamedRuleset, W.ServerId, W.SetRuleset, W.RulesetChosen, W.RulesetSource, W.RulesetKnown, W.RulesetDoubt, W.RulesetSure, W.SaveCharFacts,
 --   W.Plain, W.Str, W.Num, W.DEFAULTS,
 --   W.CHAR_DEFAULTS, W.InitDB, W.Char, W.Advanced, W.SetAdvanced, W.XMAS_HAT_TEX, W.IsXmasDay, W.XmasPreview, W.SetXmasPreview, W.XmasHatOn,
@@ -90,8 +90,9 @@ end
 W.PREFIX = "WUBER"      -- addon message prefix (registered at login)
 W.CHANNEL = "WuberNet"  -- the hidden chat channel the network runs on
 W.PROTO = 1             -- protocol version carried in every message
-W.MIN_PRICE = 5000      -- 50s: the lowest fare on the network (drivers' time is worth it).
-                        -- Riders never see a driver beaconing less; drivers can't set less.
+W.MIN_PRICE = 1         -- 1 copper: everybody sets their own price, and nobody is left out for a low one. (A message with
+                        -- less names no price at all.)
+W.DEFAULT_PRICE = 10000 -- 1g: what a price is until somebody sets it
 W.TIMEGOLD_ON = true     -- 2.7.0: "time is gold" (W.OwnWay): fly-or-summon from the flight paths this character has; false = the old lines
 W.SCROLL_HOP_ON = false -- 2.6.1: Scroll of Liminal Passage hop route switch (anti-abuse protection is on by default)
 W.RINGS_ON = true       -- 2.6.4: first-hand rings (Net.Rings and the Ring* files); a developer switch, no setting, no command, no saved value
@@ -674,7 +675,7 @@ W.GLOW = {
 -- put it online by itself).
 W.CHAR_DEFAULTS = {
 	drive = false,          -- online as a driver
-	price = 5000,           -- copper
+	price = 10000,          -- copper (W.DEFAULT_PRICE)
 	service = "",           -- the name riders see; "" = the character's name
 	team = 1,               -- Warlocks summoning together (1..3); riders bring 3 - team helpers
 	badge = "",             -- the driver's badge (an id from W.BADGES), beaconed; "" none

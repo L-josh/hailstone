@@ -93,8 +93,8 @@ test("offers rule: AppDeal keeps an offer like a chat deal, once; the refusal ga
 			d.station = "Undercity"
 			DR.AppDeal(d, GOLD)
 			eq(d.agreed, nil, "not below my price: no deal")
-			DR.AppDeal(d, 100)
-			eq(d.agreed, nil, "under the lowest fare: no deal")
+			DR.AppDeal(d, 0)
+			eq(d.agreed, nil, "no price: no deal")
 		end
 	end
 	DR.offerRefused["pat rider"] = 1000

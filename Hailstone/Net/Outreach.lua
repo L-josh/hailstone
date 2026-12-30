@@ -67,7 +67,7 @@ function W.AdvertText(dest, price)
 	local d = W.CleanDest(dest)
 	local p = W.ExactPlace and W.ExactPlace(d)
 	if p then d = p.name end
-	price = math.max(W.MIN_PRICE, localInt(price) or W.MIN_PRICE)
+	price = math.max(W.MIN_PRICE, localInt(price) or W.DEFAULT_PRICE)
 	local head
 	if d ~= "" and d ~= "Unknown" then
 		head = "Selling summons to " .. d .. ", " .. W.Money(price)

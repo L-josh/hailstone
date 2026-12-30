@@ -574,7 +574,7 @@ function DR.SetOpen(on, waitCrew)
 		if DR.CrewStops() and not waitCrew then return false, "crew", DR.CrewRefusalButtons() end
 	end
 	local ch = DR.char()
-	if ch.price < (W.MIN_PRICE or 5000) then ch.price = W.MIN_PRICE or 5000 end
+	if ch.price < (W.MIN_PRICE or 1) then ch.price = W.MIN_PRICE or 1 end
 	local was = ch.drive == true
 	ch.drive, DR.openedBy = on, nil
 	if on and ch.paused then DR.SetPaused(false) end -- opening is being back
@@ -795,8 +795,8 @@ end
 -- The live fare to quote/beacon/accept: at most 67s (W.WUBER_HOUR_PRICE) while a Wuber captain has WUBER HOUR,
 -- never mutating DR.char().price and keeping any lower base price untouched.
 function DR.EffectivePrice(base)
-	local p = tonumber(base) or tonumber(DR.char().price) or W.MIN_PRICE or 5000
-	if p < (W.MIN_PRICE or 5000) then p = W.MIN_PRICE or 5000 end
+	local p = tonumber(base) or tonumber(DR.char().price) or W.DEFAULT_PRICE
+	if p < (W.MIN_PRICE or 1) then p = W.MIN_PRICE or 1 end
 	p = math.floor(p)
 	if DR.WuberHourActive() then
 		local cap = W.WUBER_HOUR_PRICE or 6700
@@ -852,12 +852,12 @@ end
 W.Listen("DRIVE_STATE", function() if DR.LastRide() then DR.CheckLastRide() end end)
 W.Listen("DRIVE_REMOVED", function() if DR.LastRide() then DR.CheckLastRide() end end)
 
--- The price (copper), clamped to Wuber's lowest fare. Returns the price, and true when clamped.
+-- The price (copper), at least W.MIN_PRICE. Returns the price, and true when clamped.
 function DR.SetPrice(copper)
 	copper = tonumber(copper)
 	if not copper or copper ~= copper then return DR.char().price, false end
 	copper = math.floor(copper + 0.5)
-	local min = W.MIN_PRICE or 5000
+	local min = W.MIN_PRICE or 1
 	local clamped = copper < min
 	if clamped then copper = min end
 	copper = math.min(99999999, copper)

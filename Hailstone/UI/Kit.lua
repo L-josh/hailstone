@@ -485,9 +485,14 @@ function Mod.MoneyBox(parent, x, y, get, set)
 		gold:SetText(tostring(math.floor(v / 10000)))
 		silver:SetText(tostring(math.floor(v % 10000 / 100)))
 	end
-	local function save()
+	local function keep() -- (a price left empty is 1 silver, the least these two boxes can show)
 		local typed = (tonumber(gold:GetText()) or 0) * 10000 + (tonumber(silver:GetText()) or 0) * 100
 		set(typed)
+		if typed == 0 and get() == W.MIN_PRICE then set(100) end
+		return typed
+	end
+	local function save()
+		local typed = keep()
 		W.After(0.05, function() -- (from gold to silver: not done typing yet)
 			if gold:HasFocus() or silver:HasFocus() then return end
 			local kept = tonumber(get()) or 0
@@ -500,7 +505,7 @@ function Mod.MoneyBox(parent, x, y, get, set)
 		e:HookScript("OnEditFocusLost", save)
 		e:HookScript("OnTextChanged", function(_, user) -- (the page follows what is typed)
 			if not user then return end
-			set((tonumber(gold:GetText()) or 0) * 10000 + (tonumber(silver:GetText()) or 0) * 100)
+			keep()
 			UI.Refresh()
 		end)
 		e:HookScript("OnEditFocusGained", function(self) entering = self end)

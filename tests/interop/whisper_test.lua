@@ -11,7 +11,7 @@ local function world(driverAddon, trial)
 	d.W.Char().frontDoor = true
 	T.settle(w)
 	r.W.UI.Toggle(true)
-	T.goOnline(d, { price = 6000 })
+	T.goOnline(d, { price = 15000 })
 	for _ = 1, 120 do
 		if r.W.drivers[r.W.Key(DRIVER)] then break end
 		w:advance(0.5)
@@ -24,7 +24,7 @@ for _, addon in ipairs({ "Wuber", "Hailstone" }) do
 	test("whisper tag: a request with the tag and the hidden message is one rider for " .. addon, function()
 		local w, d, r, key = world(addon)
 		local line = r.W.RequestMacro(key)
-		ok(line:find("/w %S+ %[Hailstone%] WTB summon to Ratchet for 60s"), line)
+		ok(line:find("/w %S+ %[Hailstone%] WTB summon to Ratchet for 1g 50s"), line)
 		w:runMacro(r, line)
 		ok(r.W.RequestRide(key), "booked")
 		w:advance(20)
@@ -42,7 +42,7 @@ for _, addon in ipairs({ "Wuber", "Hailstone" }) do
 		ok(c, "in line")
 		-- (Wuber takes the bare line by itself; with a word in front its Warlock says yes by hand)
 		eq(c.state, addon == "Wuber" and "lead" or "invited")
-		eq(c.price, 6000)
+		eq(c.price, 15000)
 		T.clean(w)
 	end)
 end

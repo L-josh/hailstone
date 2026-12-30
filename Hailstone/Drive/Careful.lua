@@ -853,7 +853,7 @@ end
 -- What the driver asks for a ride to this place (copper). One price for every place today.
 function DR.PriceFor(place)
 	local ch = DR.char and DR.char()
-	return tonumber(ch and ch.price) or W.MIN_PRICE or 5000
+	return tonumber(ch and ch.price) or W.DEFAULT_PRICE
 end
 
 -- true, offered, mine when the line names a price below the driver's own (and the switch is on).
@@ -872,13 +872,13 @@ end
 ---------------------------------------------------------------------------
 
 -- The lowest price in force (copper), or nil when it does nothing: unset, the skip switch on, or not below the
--- driver's own price (then there is no lower deal to make). Never under Wuber's lowest fare.
+-- driver's own price (then there is no lower deal to make).
 function DR.LowestPrice(place)
 	if not (DR.opts and DR.opts().skipLowOffers == false) then return nil end
 	local ch = DR.char and DR.char()
 	local low = tonumber(ch and ch.lowestPrice)
 	if not low or low ~= low or low <= 0 then return nil end
-	low = math.max(W.MIN_PRICE or 5000, math.floor(low))
+	low = math.max(W.MIN_PRICE or 1, math.floor(low))
 	if low >= DR.PriceFor(place) then return nil end
 	return low
 end
@@ -891,7 +891,7 @@ function DR.SetLowestPrice(copper)
 	if not copper or copper ~= copper or copper <= 0 then
 		ch.lowestPrice = nil
 	else
-		ch.lowestPrice = math.max(W.MIN_PRICE or 5000, math.min(99999999, math.floor(copper + 0.5)))
+		ch.lowestPrice = math.max(W.MIN_PRICE or 1, math.min(99999999, math.floor(copper + 0.5)))
 	end
 	if DR.Changed then DR.Changed() end
 	return ch.lowestPrice

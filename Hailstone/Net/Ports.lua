@@ -337,7 +337,7 @@ function P.ToggleCity(letter)
 	fire("open")
 end
 
-function P.Price() return math.max(W.MIN_PRICE, W.Int(char().portPrice) or 5000) end
+function P.Price() return math.max(W.MIN_PRICE, W.Int(char().portPrice) or W.DEFAULT_PRICE) end
 function P.SetPrice(v)
 	char().portPrice = math.max(W.MIN_PRICE, math.min(99999999, math.floor(tonumber(v) or 0)))
 	nextAt = nil

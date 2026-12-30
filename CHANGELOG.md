@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (2026-12-30)
+## 1.0.0 (2026-12-31)
 
 First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 
@@ -25,4 +25,5 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - The minimap button works with minimap addons such as SexyMap.
 - Shorter text everywhere.
 - Removed everything that put a player ahead by name or badge.
+- Sellers set any price. There is no lowest one, and nobody is hidden for being cheap. A price starts at 1g.
 - Removed Wuber's logo, art, fonts, sounds and effects.

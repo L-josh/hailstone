@@ -35,8 +35,8 @@ function UI.WantPanel(f)
 	local fixed, went = -9, -9 -- when a price too low was put right, and when the button last did something
 	p.price = K.MoneyBox(p.form, 0, -18, price, function(v)
 		v = math.floor(tonumber(v) or 0)
-		fixed = v < W.MIN_PRICE and GetTime() or -9
-		W.db.wantPrice = math.max(W.MIN_PRICE, math.min(99999999, v))
+		fixed = v < 100 and GetTime() or -9
+		W.db.wantPrice = math.max(100, math.min(99999999, v))
 	end)
 	p.spin = CreateFrame("Frame", nil, p, "LoadingSpinnerTemplate")
 	p.spin:SetSize(48, 48)

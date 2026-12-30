@@ -47,6 +47,8 @@ local K = {
 	PLACE_MAX = 32,       -- bytes of a place
 	PLACES_BYTES = 60,    -- bytes of f3 (the places of one message, joined by ";" (W.Encode strips "|" from a field, so the wire cannot carry it); the encoder keeps 60 bytes of a field)
 	AGE_MAX = 999,        -- age in seconds on the wire
+	TOLD_MIN = 5000,      -- 50s: a cheaper seller is not passed on in these lists. Wuber takes such a row for a broken one and drops
+	                      -- who sent it. The seller's own word goes to everybody, and Hailstone shows them at any price.
 	CODES_SEND = 30,      -- codes put in a field (W.Encode keeps 60 bytes of a text field)
 	CODES_RECV = 40,      -- codes read from a field
 	PROV_TO_RIDERS = false, -- pulled (provisional) rows are not given to riders: a driver's check answer is hearsay to me, and a lying
@@ -186,7 +188,7 @@ local function cleanPlace(text)
 	return (W.CleanDest(text):gsub("[|;]", ""))
 end
 
--- One row as the text of a field, or nil, why when it cannot go (a bad name, a state not known, a price out of range).
+-- One row as the text of a field, or nil, why when it cannot go (a bad name, a state not known, a price out of range or under K.TOLD_MIN).
 -- The age is capped to AGE_MAX; a "g" row carries price 0.
 function Mod.encodeRow(row)
 	if type(row) ~= "table" then return nil, "row" end
@@ -198,7 +200,7 @@ function Mod.encodeRow(row)
 	if letter ~= "g" then
 		price = tonumber(row.price)
 		local B = W.Mod("Net.Base")
-		if not price or price ~= price or math.floor(price) ~= price or price < W.MIN_PRICE or price > B.NETK.MAX_PRICE then
+		if not price or price ~= price or math.floor(price) ~= price or price < K.TOLD_MIN or price > B.NETK.MAX_PRICE then
 			return nil, "price"
 		end
 	end
@@ -459,7 +461,7 @@ function Mod.packRow(row, index, prev)
 	local digits, after = "", prev
 	if letter ~= "g" then
 		local price = tonumber(row.price)
-		if not price or price ~= price or math.floor(price) ~= price or price < W.MIN_PRICE or price > W.Mod("Net.Base").NETK.MAX_PRICE then
+		if not price or price ~= price or math.floor(price) ~= price or price < K.TOLD_MIN or price > W.Mod("Net.Base").NETK.MAX_PRICE then
 			return nil, "price"
 		end
 		if price ~= prev then digits = P.to(price) end
@@ -658,7 +660,7 @@ function Mod.packCode(row, held, index)
 	if letter == "g" then return held.code .. P.to(6 + mark) end
 	if type(index) ~= "number" or index < 0 or index > 61 or math.floor(index) ~= index then return nil, "index" end
 	local price = tonumber(row.price)
-	if not price or price ~= price or math.floor(price) ~= price or price < W.MIN_PRICE or price > W.Mod("Net.Base").NETK.MAX_PRICE then
+	if not price or price ~= price or math.floor(price) ~= price or price < K.TOLD_MIN or price > W.Mod("Net.Base").NETK.MAX_PRICE then
 		return nil, "price"
 	end
 	local digits = price ~= held.price and P.to(price) or ""

@@ -516,7 +516,7 @@ function DR.FirstShiftTicks()
 	local ch = DR.char()
 	local crewOk = not (DR.IsCaptain() ~= false and DR.CrewStops() == true)
 	local price = tonumber(ch and ch.price) or 0
-	local minPrice = W.MIN_PRICE or 5000
+	local minPrice = W.MIN_PRICE or 1
 	local dest = DR.Dest and DR.Dest() or ""
 	local pricePlaceOk = price >= minPrice and dest ~= "" and dest ~= "our spot"
 	local openOk = DR.IsOpen and DR.IsOpen() == true or false

@@ -8165,6 +8165,8 @@ function World:addClient(name, opts)
 		end
 	end
 	client.W = client.ns.Hailstone or client.ns.Wuber
+	-- Who sells asks 50s in the tests unless they set a price (opts.newPrice: the price a new player starts with)
+	if client.ns.Hailstone and not opts.newPrice then client.W.DEFAULT_PRICE, client.W.CHAR_DEFAULTS.price = 5000, 5000 end
 	if client.W and not client.W.UI then assert(loadfile(here .. "/lib/stub_ui.lua"))()(client, client.W) end
 	client.RR = client.ns.RitualRides
 	-- Tests start with an empty starter list (W.SEEDS) unless opts.seeds is set;

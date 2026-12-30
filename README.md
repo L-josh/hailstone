@@ -1,6 +1,6 @@
 # Hailstone
 
-Summons, portals and food for World of Warcraft: Forever.
+Summons, portals and food for World of Warcraft: Forever. A clean, lightweight and fair alternative to Wuber that works with it.
 
 - **Travel:** pick a place on the map, then a Warlock.
 - **Mages:** portals, food and water from a Mage near you.
@@ -18,17 +18,17 @@ Log in once with both on. Hailstone copies your trips and favourites, then offer
 
 `/hail` opens it.
 
-## Sort order
+## Fair, and anyone can check
 
-The list is sorted by:
+Until version 3.0, Wuber put some drivers ahead of others because of who they were: its founder, and players it marked as VIG. It's [in their code](https://github.com/WuberAddon/wuber/blob/a1b3587b44090f3b7825f683deebe15678ef25da/Wuber/Core/Base.lua#L106), and [their page](https://www.curseforge.com/wow/addons/wuber) says it has ended. For us the trust is gone. A summon list has to be fair from the start, so we made one you don't have to take our word for.
 
-1. who can take you now
-2. lowest price
-3. random, redrawn each time you open the window
+- **Nobody gets a better place.** Not us, not our friends, nobody.
+- **Set any price.** Wuber 3.0.1 hides Warlocks who charge less than 1g. Hailstone never hides anyone for their price.
+- **The order** is who can take you now, then lowest price, then random. For Mages, who is near you comes first. Riders are served in the order they booked.
+- **Ratings and your favourites** are shown, but never change the order.
+- **Check it yourself:** all the code is public, and the order is set in [one place for Warlocks](Hailstone/UI/Ride.lua) and [one for Mages](Hailstone/UI/Food.lua).
 
-Favourites, your own trips and ratings are shown but never sorted by. Mages where you are standing come first.
-
-The rule is `before` in `Hailstone/UI/Ride.lua` and `Hailstone/UI/Food.lua`. Riders are served in the order they booked. `tests/fairness` and `tests/window` fail if a name or a badge ever changes an order.
+The rule is `before` in both files. `tests/fairness` and `tests/window` fail if a name or a badge ever changes an order.
 
 ## Install
 

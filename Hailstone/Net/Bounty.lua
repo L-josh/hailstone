@@ -208,7 +208,7 @@ end
 function Bounty.Pin(place, copper)
 	place = usablePlace(place)
 	if not place then return false, "place" end
-	copper = clamp(localInt(copper) or W.MIN_PRICE, W.MIN_PRICE, NETK.MAX_PRICE)
+	copper = clamp(localInt(copper) or W.DEFAULT_PRICE, W.MIN_PRICE, NETK.MAX_PRICE)
 	if answered({ place = place, copper = copper }) then return false, "served" end
 	if W.RideActive and W.RideActive() then return false, "ride" end
 	if not W.db then return false, "place" end
@@ -240,7 +240,7 @@ end
 function Bounty.Mine()
 	local b = mine()
 	if not b then return nil end
-	return { place = b.place, copper = tonumber(b.copper) or W.MIN_PRICE, at = tonumber(b.at),
+	return { place = b.place, copper = tonumber(b.copper) or W.DEFAULT_PRICE, at = tonumber(b.at),
 		sends = tonumber(b.sends) or 0, left = math.max(0, tonumber(b.at) + BK.LIFE - clock()) }
 end
 

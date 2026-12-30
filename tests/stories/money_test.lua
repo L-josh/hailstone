@@ -416,7 +416,7 @@ story("a price too low is put right first, and sent by the next press", function
 	press(r, "^Request summon$")
 	w:advance(0.5)
 	never(r, "^Looking for a Warlock$")
-	eq(box.silver:GetText(), "50", "the lowest price is in the box")
+	eq(box.silver:GetText(), "1", "1 silver is in the box")
 	w:advance(1)
 	press(r, "^Request summon$")
 	P.shrunk(r, true)

@@ -1,4 +1,4 @@
-Book summons, portals, food and water from other players. An open-source alternative to Wuber that works with it.
+Book summons, portals, food and water from other players. A clean, lightweight and fair alternative to Wuber that works with it.
 
 ![The map with open Warlocks](https://raw.githubusercontent.com/L-josh/hailstone/main/docs/pictures/1-travel.jpg)
 
@@ -9,6 +9,16 @@ Book summons, portals, food and water from other players. An open-source alterna
 | **Earn** | Sell summons or portals, or click portals for pay |
 | **Trips** | What you earned and spent |
 
+## Fair, and anyone can check
+
+Until version 3.0, Wuber put some drivers ahead of others because of who they were: its founder, and players it marked as VIG. It's [in their code](https://github.com/WuberAddon/wuber/blob/a1b3587b44090f3b7825f683deebe15678ef25da/Wuber/Core/Base.lua#L106), and [their page](https://www.curseforge.com/wow/addons/wuber) says it has ended. For us the trust is gone. A summon list has to be fair from the start, so we made one you don't have to take our word for.
+
+- **Nobody gets a better place.** Not us, not our friends, nobody.
+- **Set any price.** Wuber 3.0.1 hides Warlocks who charge less than 1g. Hailstone never hides anyone for their price.
+- **The order** is who can take you now, then lowest price, then random. For Mages, who is near you comes first. Riders are served in the order they booked.
+- **Ratings and your favourites** are shown, but never change the order.
+- **Check it yourself:** all the code is public, and the order is set in [one place for Warlocks](https://github.com/L-josh/hailstone/blob/main/Hailstone/UI/Ride.lua) and [one for Mages](https://github.com/L-josh/hailstone/blob/main/Hailstone/UI/Food.lua).
+
 ## Travel
 
 ![Warlocks at one place, cheapest first](https://raw.githubusercontent.com/L-josh/hailstone/main/docs/pictures/2-warlocks.jpg)
@@ -18,7 +28,7 @@ Book summons, portals, food and water from other players. An open-source alterna
 
 ![The small bar while you wait](https://raw.githubusercontent.com/L-josh/hailstone/main/docs/pictures/3-small-bar.jpg)
 
-- **You pay when you arrive**, by trade.
+- **You pay when you arrive**, by trade. Then leave a thumb up or down.
 - **No Warlock there?** Request a summon at your price. Warlocks in that zone get a pop-up, and you get one when somebody comes.
 - **In a group?** Call a nearby Warlock to summon whoever is missing.
 
@@ -41,23 +51,11 @@ Book summons, portals, food and water from other players. An open-source alterna
 
 Close the window while you wait. Requests pop up.
 
-## How the list is sorted
-
-Warlocks are listed by:
-
-1. Who can take you now
-2. Lowest price
-3. Random
-
-Mages go by who is near you, then price, then random. Riders are served in the order they booked.
-
-After a trip you can leave a thumb up or down. Ratings and your own favourites are shown, but never change the order.
-
 ## Works with Wuber
 
 You can book summons and food with people who use Wuber, and they can book you. Portals, paid clickers and ratings need Hailstone on both sides.
 
-Wuber 3.0.1 hides Warlocks who charge less than 1g, so ask 1g or more if you want its riders.
+Riders on Wuber only see you if you charge 1g or more.
 
 Switching? Log in once with both on. Your trips and favourites are copied, and Hailstone offers to turn Wuber off. Don't keep both on.
 

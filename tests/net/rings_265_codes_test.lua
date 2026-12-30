@@ -132,7 +132,7 @@ test("rings codes: a code item is 3 to 11 bytes, round trips, and refuses what a
 	eq(RL.unpackCode("a-100A", 1), nil, "a code with a sign") eq(RL.unpackCode("ab-00A", 1), nil, "a first character that is no digit")
 	eq(RL.unpackCode("abu00A", 1), nil, "a first character above 55") eq(RL.unpackCode("ab10", 1), nil, "too short")
 	eq(RL.unpackCode("ab1-0A", 1), nil, "a bad place") eq(RL.unpackCode("ab10-A", 1), nil, "a bad age")
-	eq(RL.unpackCode("abH00A0A", 1), nil, "a price that starts with 0") eq(RL.unpackCode("ab900A5", 1), nil, "a price below the lowest fare")
+	eq(RL.unpackCode("abH00A0A", 1), nil, "a price that starts with 0") ok(RL.unpackCode("ab900A5", 1), "a price of 5 copper")
 	eq(RL.unpackCode("abf00Azzzzz", 1), nil, "a price above the highest") eq(RL.unpackCode("abF", 1), nil, "a gone item with a price")
 	eq(RL.unpackCode("abP00AD0", 1), nil, "a price cut short")
 	-- sending
