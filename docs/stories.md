@@ -4,7 +4,7 @@ Each story is played from start to end by made-up players in a small copy of the
 
 Run: `lua5.1 tests/run.lua --files=stories`
 
-304 stories, all passing on 2026-12-31.
+307 stories, all passing on 2026-12-31.
 
 Beside them, AI players use the addon like people who have never seen it: [PLAY.md](../tests/PLAY.md). What they find becomes a story.
 
@@ -26,7 +26,10 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - A whole trip on the small bar: booked, summoned, paid, and the big window never comes back
 - Closing the window cancels nothing; Cancel on the bar does, and the place page is still there
 - Another button comes under the finger that was going for Cancel: that click is neither
-- The game's summon box is lost: then, and only then, the bar has an Accept
+- The game's box opens: the bar is above it from the start and stays where it is
+- The bar was dragged to where the game's box opens: it makes way, and goes home after
+- A summon from somebody else while I wait: the bar shows no Cancel under the game's box
+- The game's summon box is lost: the bar still has its Accept
 - No from the Warlock: Back on the bar leads to the others who go there
 - A rider who joins by hand, then cancels in the group
 - A rider without the gold cannot book

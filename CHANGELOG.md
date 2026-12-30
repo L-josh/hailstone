@@ -18,6 +18,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - A settings page in the window, behind the cog.
 - A Warlock's clickers are filled in from the group by themselves.
 - Once you book, the window makes way for a small bar with the status and Cancel. Closing the window never cancels.
+- When the summon comes, the bar's button is Accept, and the bar moves out from under the game's own box.
 - Pop-ups while the window is closed.
 - Sign up or start and the window closes. Nothing stays on the screen until there is work for you.
 - The list of Warlocks is ready when you open the window, also after a /reload. Right after a login it says "Looking for Warlocks" while they come in.

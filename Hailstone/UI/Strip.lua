@@ -10,8 +10,47 @@ local MapMod = W.Mod("UI.Map")
 local UI, C, L = W.UI, W.UI.C, W.L
 local bar, dockOn
 
--- What the bar's right-hand button says has just changed under the mouse: this click meant the other one.
+-- What the bar's right-hand button says has just changed under the mouse, or the bar has just moved: this click meant something else.
 local function fresh() return GetTime() - (bar.since or 0) < 0.4 end
+
+local function home()
+	local at = W.db.stripAt
+	bar:ClearAllPoints()
+	if type(at) == "table" and at[1] then bar:SetPoint(at[1], UIParent, at[1], at[2], at[3]) else bar:SetPoint("TOP", 0, -64) end -- (62 high: it ends above the game's own boxes, which start at 135)
+end
+
+-- The game's own boxes (a summon, an invite) open near the top, over everything: while one would cover a bar that was dragged there, the bar lies under them.
+local function edges(f)
+	local l, b, w, h = f:GetRect()
+	l, b, w, h = W.Num(l), W.Num(b), W.Num(w), W.Num(h)
+	local s = W.Num(f:GetEffectiveScale())
+	if l and b and w and h and s then return l * s, b * s, (l + w) * s, (b + h) * s end
+end
+local function dodge()
+	if bar.drag or dockOn and W.InCombat() then return end -- (the Summon button on it may not move in combat)
+	local was = bar.under
+	if was then home() end
+	local l, b, r, t = edges(bar)
+	local low, lowest, hit = nil, nil, false
+	for i = 1, 4 do
+		local f = rawget(_G, "StaticPopup" .. i)
+		if type(f) == "table" and f.IsVisible and W.Plain(f:IsVisible()) then
+			local fl, fb, fr, ft = edges(f)
+			if l and fl and fl < r and l < fr then
+				if fb < t and b < ft then hit = true end
+				if not lowest or fb < lowest then low, lowest = f, fb end
+			end
+		end
+	end
+	bar.under = hit and low or nil
+	if bar.under then
+		bar:ClearAllPoints()
+		bar:SetPoint("TOP", low, "BOTTOM", 0, -8)
+	end
+	if bar.under == was then return end
+	bar.since = GetTime()
+	if dockOn then W.Mod("UI.Drive").dock() end
+end
 
 local function build()
 	bar = CreateFrame("Button", "HailstoneStrip", UIParent)
@@ -22,11 +61,14 @@ local function build()
 	bar:SetClampedToScreen(true)
 	bar:SetMovable(true)
 	bar:RegisterForDrag("LeftButton")
-	local at = W.db.stripAt
-	if type(at) == "table" and at[1] then bar:SetPoint(at[1], UIParent, at[1], at[2], at[3]) else bar:SetPoint("TOP", 0, -90) end
-	bar:SetScript("OnDragStart", bar.StartMoving)
+	home()
+	bar:SetScript("OnDragStart", function(self)
+		self.drag, self.under = true, nil
+		self:StartMoving()
+	end)
 	bar:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
+		self.drag = nil
 		local p, _, _, x, y = self:GetPoint()
 		W.db.stripAt = { p, x, y }
 		if dockOn then
@@ -59,7 +101,7 @@ local function build()
 	bar.cancel:SetPoint("RIGHT", -14, 0)
 	UI.Secure.Arm(bar.cancel, function()
 		local s = bar.stop
-		if fresh() or not s then return false end
+		if fresh() or not s or UI.SummonBox() then return false end
 		return s.cancelMacro and s.cancelMacro() or nil
 	end, function()
 		if bar.stop then bar.stop.cancel() end
@@ -74,9 +116,13 @@ local function build()
 	bar.slot = CreateFrame("Frame", nil, bar)
 	bar.slot:SetSize(158, 34)
 	bar.slot:SetPoint("RIGHT", -14, 0)
-	local wait = 0
+	local wait, look = 0, 0
 	bar:SetScript("OnUpdate", function(_, dt)
-		wait = wait + dt
+		wait, look = wait + dt, look + dt
+		if look > 0.1 then
+			look = 0
+			dodge()
+		end
 		if wait > 1 then
 			wait = 0
 			UI.Strip()
@@ -94,6 +140,7 @@ function UI.StripSlot() return dockOn and bar and bar:IsShown() and bar.slot or 
 
 -- The one button on the right: what there is to do, or else the way out.
 local function right(act, stop)
+	if UI.SummonBox() then stop = nil end -- (a press while a summon is up is never meant as a no)
 	bar.act:SetShown(act ~= nil)
 	bar.cancel:SetShown(act == nil and stop ~= nil)
 	bar.run, bar.stop = act and act.run, act == nil and stop or nil
@@ -304,6 +351,7 @@ function UI.Strip()
 	end
 	if not bar then build() end
 	bar:Show()
+	dodge()
 	if j then ride(j, tab) else drive(kind) end
 	dock(kind == "lock" and not bar.again and W.Drive.Role() ~= "helper")
 end

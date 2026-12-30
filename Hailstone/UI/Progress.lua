@@ -105,13 +105,11 @@ local function inviteLine(r, since)
 	return (W.InviteBox(r) == "ride" and W.LC("rider", "Invited") or L["Waiting for an invite"]) .. "  " .. clock(W.Now() - since)
 end
 
--- The game's own box asks for the yes. Only when it is not on the screen (a /reload may lose it) is there a button for it here.
-local function boxless(r)
+-- Is the game's own summon box on the screen?
+function UI.SummonBox()
 	local seen = rawget(_G, "IsSummonConfirmationDialogVisible")
-	local box = type(seen) ~= "function" and rawget(_G, "StaticPopup_Visible")
-	if box and W.Plain(call(box, "CONFIRM_SUMMON")) or type(seen) == "function" and W.Plain(call(seen)) or not (box or seen) then r.noBoxAt = nil return false end
-	r.noBoxAt = r.noBoxAt or GetTime()
-	return GetTime() - r.noBoxAt >= 2
+	if type(seen) == "function" then return W.Plain(call(seen)) and true or false end
+	return W.Plain(call(rawget(_G, "StaticPopup_Visible"), "CONFIRM_SUMMON")) and true or false
 end
 
 local function summon(r)
@@ -157,7 +155,7 @@ local function summon(r)
 		local took = r.tookBox or r.summonAccepted
 		if left > 0 and not took then j.detail, j.brief = clock(left), L["Summon"] .. "  " .. clock(left) end
 		local stuck = W.Plain(call(rawget(_G, "PlayerCanTeleport"))) == false -- (the game's own box greys out then too)
-		if boxless(r) and not took then
+		if not took then -- (beside the game's own box: whoever presses here means yes)
 			j.act = { text = L["Accept"], on = not W.InCombat() and not stuck, run = function()
 				local ok, why = W.AcceptSummon()
 				if not ok and why then UI.Toast(why, "warn") end

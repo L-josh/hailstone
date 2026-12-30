@@ -235,7 +235,7 @@ Steps are pins (16) joined by the taxi line. Reached: yellow pin, live line, gol
 | In group | 2nd in line | none |
 | Mage's place | 2:40 away | Map pin |
 | Portal, casting | cast bar 206 x 14 | none |
-| Portal, summon waiting | time left, `1:48` (the game's own box asks) | Cancel |
+| Portal, summon waiting | time left, `1:48` | Accept (never Cancel while the summon is up; the bar moves out from under the game's box) |
 | Arrived | none | Pay |
 
 The stone sits on the map line at: Booked 0, In group 0.33, Portal 0.66, arrived 1. For a mage it sits at the bend until the portal opens.

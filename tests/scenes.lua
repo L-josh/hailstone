@@ -170,7 +170,12 @@ if scene:find("^live") then
 			w:advance(3)
 		end
 	end
-	if scene == "live_strip" then me.W.UI.Hide() w:advance(1) end
+	if scene == "live_strip" then -- (the game's own summon box opens over the bar's place)
+		local f = me.env.CreateFrame("Frame", "StaticPopup1", me.env.UIParent)
+		me.W.Mod("UI.Kit").Panel(f)
+		f:SetSize(320, 96) f:SetFrameStrata("DIALOG") f:SetPoint("TOP", 0, -135)
+		me.W.UI.Hide() w:advance(1)
+	end
 	if scene == "live_drivestrip" then d.W.UI.Hide() w:advance(1) end
 	if scene:find("drive") then me = d end
 end
