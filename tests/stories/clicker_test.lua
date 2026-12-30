@@ -25,6 +25,7 @@ local function call(w, set, ...)
 	soon(d, "^Accept$", 15)
 	press(d, "^Accept$")
 	soon(b, "^Click at Ratchet$", 10)
+	w:advance(1.5) -- (who is asked first is drawn by lot; the other one a second later)
 	return d, a, b, r
 end
 local function crew(w, d, a, b)

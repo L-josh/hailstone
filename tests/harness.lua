@@ -3893,7 +3893,7 @@ function World:sendAddon(client, prefix, text, chatType, target)
 			return H.SEND_RESULT.NotInGuild
 		end
 	end
-	local kind = prefix == "WUBER" and text:match("^([^~]*)") or nil
+	local kind = (prefix == "WUBER" or prefix == "HAIL") and text:match("^([^~]*)") or nil
 	if client.chatLock then
 		-- the game's chat lock (a raid or boss fight): every addon send is refused with 11
 		-- (FAKE-GAME-HINTS LRN-G03; Polestar stub_party.lua 213 lists 11 as "locked"). Off by default.
@@ -4056,10 +4056,13 @@ function World:inject(fromName, text, chatType, toClient, prefix, channelName)
 end
 
 -- messages of Wuber's protocol sent so far (optionally of one kind / from one player)
-function World:messages(kind, from, chatType)
+-- (the copies on Hailstone's own channel, Net.Own, are left out; what goes there alone is in. own: only what went there)
+local ONLY_OWN = { HP = true, HC = true, HJ = true, HV = true, HO = true }
+function World:messages(kind, from, chatType, own)
 	local out = {}
 	for _, e in ipairs(self.addonLog) do
-		if e.prefix == "WUBER" and e.result == 0 and not e.dropped and (not from or e.from == from) and (not chatType or e.chatType == chatType) then
+		local there = e.prefix == "HAIL"
+		if (e.prefix == "WUBER" and not own or there and (own or ONLY_OWN[e.text:match("^([^~]*)")])) and e.result == 0 and not e.dropped and (not from or e.from == from) and (not chatType or e.chatType == chatType) then
 			local k = e.text:match("^([^~]*)")
 			if not kind or k == kind then out[#out + 1] = e end
 		end
@@ -8244,6 +8247,8 @@ function World:addClient(name, opts)
 		local slots = opts.channelSlots
 		if slots == nil then slots = self.channelSlots end
 		client.W.CHANNEL_SLOTS_ON = slots == true
+		-- (Net.Own) w.noOwn = true: without Hailstone's own channel, for a test that counts the places of Wuber's
+		if self.noOwn and client.W.modules["Net.Own"] then client.W.Mod("Net.Own").K.NAMES = 0 end
 	end
 	local drv = client.W and client.W.Drive
 	if drv and type(drv.CrewShort) == "function" then

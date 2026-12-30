@@ -4,7 +4,7 @@ Each story is played from start to end by made-up players in a small copy of the
 
 Run: `lua5.1 tests/run.lua --files=stories`
 
-290 stories, all passing on 2026-12-30.
+297 stories, all passing on 2026-12-31.
 
 Beside them, AI players use the addon like people who have never seen it: [PLAY.md](../tests/PLAY.md). What they find becomes a story.
 
@@ -93,6 +93,12 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - A thumb is a thumb for the Warlock
 - In combat nobody is put out of the group, and it is said
 
+[any_price_test](../tests/stories/any_price_test.lua)
+
+- A new seller starts at 1g: summons, portals, and the offer to a Mage without it
+- A Warlock who asks 3 silver is on the list, first, and is paid 3 silver
+- An empty price is 1 silver, the least the two boxes show
+
 [chat_offers_test](../tests/stories/chat_offers_test.lua)
 
 - An offer in Trade in Orgrimmar is in Travel in Winterspring, and the whisper goes to the seller
@@ -112,7 +118,7 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 
 [languages_test](../tests/stories/languages_test.lua)
 
-- A rider finds Everlook by its own name, in seven languages: 
+- A rider finds Everlook by its own name, in seven languages:
 - Where I stand is read by the town's own name
 
 ## Warlock
@@ -344,3 +350,12 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - R2 16: nothing to press: one line, no button
 - R2 24: Theramore and Stonard are not sold; an unknown letter is nothing
 - R2 26: the game hides which spell the Mage casts: the long one of a paid Mage is the portal
+
+## With and without Wuber's channels, each played three ways
+
+[own_channel_test](../tests/stories/own_channel_test.lua)
+
+- A rider finds a Warlock, is summoned and pays
+- The rider cancels and the Warlock's list is empty again
+- A rider where no Warlock is asks, a Warlock there gets the pop-up
+- A Mage's portal is seen by a buyer

@@ -137,7 +137,8 @@ local function trouble()
 	local wanted = type(GetChannelList) == "function" and (W.Faction() or "") ~= ""
 		and not (walk and CS.on and CS.on() and not CS.inUse())
 	local shut = wanted and CS.shutOut and CS.shutOut() -- (before onChannel: a rider's list holds the names that refused her too)
-	if not wanted or not shut and onChannel(CS) then
+	local own = netMod("Net.Own") -- (on Hailstone's own channel she is not cut off)
+	if not wanted or own.Index and own.Index() or not shut and onChannel(CS) then
 		offSince, fullSince = nil, nil
 		return nil
 	end

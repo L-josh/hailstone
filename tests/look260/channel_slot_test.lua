@@ -89,6 +89,7 @@ end)
 -- /2: a game channel coming in later is modelled by LocalDefense, after General and Trade.
 test("look260 channel slot: a game channel that comes in after Wuber joined (LocalDefense) and Wuber moves after it", function()
 	local w = T.newWorld()
+	w.noOwn = true
 	local r = T.rider(w, T.TESTCHAR, { channels = 2 }) -- General and Trade at login
 	w:advance(20)
 	eq(slots(r).wubernet, 3, "setup: Wuber's channel at /3 behind General and Trade")
@@ -123,6 +124,7 @@ end)
 
 test("look260 channel slot: the player's own channel joined after Wuber's is never moved", function()
 	local w = T.newWorld()
+	w.noOwn = true
 	local r = T.rider(w, T.TESTCHAR)
 	w:advance(30)
 	r.env.JoinTemporaryChannel("MyGuildChat")
@@ -136,6 +138,7 @@ end)
 
 test("look260 channel slot: the player's channel between Wuber's and a later LocalDefense moves down one place with it", function()
 	local w = T.newWorld()
+	w.noOwn = true
 	local r = T.rider(w, T.TESTCHAR, { channels = 2 }) -- General and Trade at login
 	w:advance(20)
 	eq(slots(r).wubernet, 3, "setup: Wuber's channel at /3 behind General and Trade")
@@ -158,6 +161,7 @@ end)
 -- (Leaving and joining again is not built: a join takes the lowest free number, the same hole.)
 test("look260 channel slot: with no swap on the client, nothing is moved or left and Wuber stays on the network", function()
 	local w = T.newWorld()
+	w.noOwn = true
 	local r = T.rider(w, T.TESTCHAR, { channels = 2 })
 	r.env.C_ChatInfo.SwapChatChannelsByChannelIndex = nil
 	w:advance(20)

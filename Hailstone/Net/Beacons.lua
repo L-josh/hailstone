@@ -746,7 +746,7 @@ function Reach.tick()
 	end
 	for _, word in ipairs(there) do
 		Reach.wait[word[3]] = nil
-		W.Safe("back", heardBeacon, unpack(word, 1, 7)) -- (one that fails never holds up those who still wait)
+		W.Safe("back", heardBeacon, unpack(word, 1, 8)) -- (one that fails never holds up those who still wait)
 	end
 	for _, list in ipairs({ back, own, first, later }) do
 		for _, d in ipairs(list) do if Reach.ask(d.key, d.addr, t, list == back) and d.m then d.m.asked = true end end
@@ -983,10 +983,10 @@ function Mod.restoreReach()
 	end
 end
 
-function heardBeacon(addr, name, key, f, proto, via, viaComm)
+function heardBeacon(addr, name, key, f, proto, via, viaComm, viaOwn) -- (viaOwn: over Hailstone's own channel, Net.Own)
 	fb.unconfirmed[key] = nil -- the driver himself: confirmed (or filtered out below)
 	if via == "WHISPER" or fromMyServer(f[32]) then Reach.back(key)
-	elseif Reach.out(key, addr, { addr, name, key, f, proto, via, viaComm }) then return end
+	elseif Reach.out(key, addr, { addr, name, key, f, proto, via, viaComm or false, viaOwn }) then return end
 	-- (2.9.12: not a driver whose own word names my server: whispers reach them, so "No player named" only meant they were offline)
 	if (via == "CHANNEL" or via == nil) and fb.rejected[key] and now() - fb.rejected[key] < (NETK.REACH_PING_GAP or 1800) and not fromMyServer(f[32])
 		and not saysMine(key, f) then
@@ -1046,7 +1046,8 @@ function heardBeacon(addr, name, key, f, proto, via, viaComm)
 	d.realm = realm ~= "" and realm or nil -- the driver's internal realm (shown only)
 	d.via = (via == "CHANNEL" or via == nil) and "CHANNEL" or via
 	d.viaComm = (d.via == "CHANNEL" and viaComm) and true or nil -- last heard over the Wuber community
-	if Mod.scaleHeard then Mod.scaleHeard(d, f, d.via) end -- (2.6.5 Net.ChannelScale: field 27, the row's channel life)
+	if viaOwn then d.ownAt = d.heard
+	elseif Mod.scaleHeard then Mod.scaleHeard(d, f, d.via) end -- (2.6.5 Net.ChannelScale: field 27, the row's channel life)
 	if d.via == "WHISPER" then
 		d.whisperAt = d.heard
 		fb.answeredAt[key] = d.heard
@@ -1856,6 +1857,9 @@ function Mod.HeardHere()
 	return Mod.SpeakOn() == nil or W.Mod("Net.ChannelSlots").place() ~= nil
 end
 
+-- Whether this client is in Hailstone's own channel (Net.Own).
+local function onOwn() return W.modules["Net.Own"] ~= nil and W.Mod("Net.Own").Index() ~= nil end
+
 -- Sends our beacon (D) now, or once 5 s have passed since the last; or X once if we have
 -- just stopped driving. Returns whether a D was sent or is on its way.
 function W.SendBeacon()
@@ -1875,7 +1879,7 @@ function W.SendBeacon()
 		end
 		return false
 	end
-	if not (W.OnNetwork() or W.CommunityIndex()) then return false end
+	if not (W.OnNetwork() or W.CommunityIndex() or onOwn()) then return false end
 	local wait = NETK.BEACON_GAP - (now() - beacon.at)
 	if beacon.online and wait > 0 then
 		holdBeacon(wait, signature(b))
@@ -2309,7 +2313,7 @@ local function tickBeacon()
 	end
 	local sig = signature(b)
 	-- (a wait running for this same beacon: nothing new; a change while it runs is looked at at once, holdBeacon)
-	if (beacon.pending and beacon.pendSig == sig) or not (W.OnNetwork() or W.CommunityIndex()) then return end
+	if (beacon.pending and beacon.pendSig == sig) or not (W.OnNetwork() or W.CommunityIndex() or onOwn()) then return end
 	-- (Net.Channels, B5 v2) a D of hers was dropped (budget, hold, an outage's rest): her newest D goes once, as soon as
 	-- one would pass
 	local CH = W.CHANNEL_CYCLE_ON and W.Mod("Net.Channels")
@@ -2331,6 +2335,12 @@ end
 function Mod.dThere(name, l)
 	local b = beaconFor(nil)
 	return b ~= nil and beacon.online == true and W.SendChannelOn(name, "D", beaconArgs(b, "", l)) == true
+end
+
+-- (Net.Own) My D on Hailstone's own channel alone. Returns whether it was queued.
+function Mod.dOwn()
+	local b = beaconFor(nil)
+	return b ~= nil and beacon.online == true and TransportMod.sendOwn("D", beaconArgs(b, "")) == true
 end
 
 -- (2.9.11, Net.ChannelScale) My D on LIVE is due now: a copy has just gone on its own.

@@ -3,17 +3,18 @@ import glob, os, re, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GROUPS = [
-    ("Rider", ["rider_test", "money_test", "chat_offers_test", "languages_test"]),
+    ("Rider", ["rider_test", "money_test", "any_price_test", "chat_offers_test", "languages_test"]),
     ("Warlock", ["warlock_test", "gather_test", "warlock_fixes_test"]),
     ("Clicker and group", ["clicker_test", "group_test", "group_fixes_test"]),
     ("Mage", ["mage_test", "find_mage_test", "mage_fixes_test"]),
+    ("With and without Wuber's channels, each played three ways", ["own_channel_test"]),
 ]
 TITLE = re.compile(r'^\s*story\("((?:[^"\\]|\\.)*)"', re.M)
 
 
 def titles(name):
     text = open(os.path.join(ROOT, "tests", "stories", name + ".lua"), encoding="utf-8").read()
-    return [t.replace('\\"', '"') for t in TITLE.findall(text)]
+    return [t.replace('\\"', '"').rstrip(', ') for t in TITLE.findall(text)]
 
 
 def main():

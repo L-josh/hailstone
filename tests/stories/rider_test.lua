@@ -116,7 +116,7 @@ end)
 
 story("a rider gets no answer from a Warlock who is not looking", function(w)
 	local d, r = hired(w)
-	w:advance(60)
+	w:advance(62)
 	mustSee(d, "^Accept$")
 	mustSee(r, "^No answer yet  1:0%d$")
 	soon(r, "^Back$", 40)

@@ -152,11 +152,12 @@ end)
 test("votes: a vote given while the channel is not there goes out later", function()
 	local w, _, cs, key = scene(2)
 	rode(cs[1])
-	local on = cs[1].W.OnNetwork
-	cs[1].W.OnNetwork = function() return false end
+	local Own = cs[1].W.Mod("Net.Own")
+	local on = Own.Index
+	Own.Index = function() return nil end
 	ok(cs[1].W.Votes.Give(true)) w:advance(30)
 	eq(#hv(w, "V"), 0)
-	cs[1].W.OnNetwork = on
+	Own.Index = on
 	w:advance(25)
 	eq(#hv(w, "V"), 1)
 	clean(w)

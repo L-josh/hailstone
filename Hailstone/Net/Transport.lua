@@ -331,6 +331,32 @@ function ORDER.text(item)
 	return text, key, n
 end
 
+-- (Hailstone) One message on Hailstone's own channel (Net.Own, which has a queue of its own). true: done with; false: the
+-- game's chat is locked, later. What goes wrong there says nothing of Wuber's channels.
+local function ownMod() return W.modules["Net.Own"] and W.Mod("Net.Own") or nil end
+function Mod.transmitOwn(item)
+	local own, CI = ownMod(), C_ChatInfo
+	local target = own and not W.LabPrivate() and not W.net.cantSend and own.Index()
+	if not target or type(CI) ~= "table" or type(CI.SendAddonMessage) ~= "function" then
+		dropped(item.kind)
+		return true
+	end
+	if Mod.locked() then return false end
+	local text = ORDER.text(item)
+	local out = { pcall(CI.SendAddonMessage, W.OWN_PREFIX, text, "CHANNEL", target) }
+	local n = table.maxn(out)
+	local res = nil -- (false is a valid return, so no "and/or")
+	if out[1] and n >= 2 then res = plain(out[n]) end
+	if res == CHAT_LOCKED then return false end
+	if out[1] and (res == nil or res == true or res == 0) then
+		own.stats.sent = own.stats.sent + 1
+		return true
+	end
+	dropped(item.kind)
+	if type(res) == "number" and THROTTLED[res] then own.throttled(item.kind) end
+	return true
+end
+
 -- true: done with (sent, or can never be sent); false: the game said "too fast", later
 local function transmit(item)
 	local CI = C_ChatInfo
@@ -503,6 +529,8 @@ local function locked()
 	end
 	return inFight and now() - fightAt < FIGHT_MAX
 end
+
+Mod.locked = locked
 
 -- the seconds of [a, b] that run from lo up to hi
 local function overlap(a, b, lo, hi)
@@ -774,7 +802,7 @@ local lastBeaconState -- the state of the last channel beacon handed to the queu
 -- Sends a message to everyone on the channel: W.SendChannel("D", dest, mapID, ...).
 -- A queued D or X is replaced by the newer one, a queued Q is not doubled. Returns false
 -- when not on the network.
-function W.SendChannel(kind, ...)
+local function sendWalk(kind, ...)
 	if not CHANNEL_KINDS[kind] or not W.OnNetwork() then return false end
 	local slots = W.Mod("Net.ChannelSlots") -- (2.6.5: only drivers send on the channel)
 	if slots.maySend and not slots.maySend(kind, ...) then return false end
@@ -788,6 +816,25 @@ function W.SendChannel(kind, ...)
 		return queued
 	end
 	return enqueue("CHANNEL", nil, kind, W.Encode(kind, ...), coalesce)
+end
+
+-- (Hailstone) The same words on Hailstone's own channel. Returns whether they were queued.
+function Mod.sendOwn(kind, ...)
+	local own = ownMod()
+	if not CHANNEL_KINDS[kind] or not own or not own.Index() then return false end
+	return own.queue({ chan = "CHANNEL", kind = kind, text = W.Encode(kind, ...), coalesce = COALESCE[kind] or "beacon" })
+end
+
+-- To everyone: on Wuber's channel what Wuber understands, on Hailstone's own everything but a question, which Net.Own asks
+-- itself. Returns whether it is on its way (to Wuber's people while this client is on their channel).
+function W.SendChannel(kind, ...)
+	local own = ownMod()
+	if not own then return sendWalk(kind, ...) end
+	if W.HAIL_KINDS[kind] then return Mod.sendOwn(kind, ...) end
+	local onWalk = W.OnNetwork()
+	local sent, there = sendWalk(kind, ...), kind ~= "Q" and Mod.sendOwn(kind, ...)
+	if onWalk then return sent end
+	return there
 end
 
 -- One of Net.Channels' tests (B8 v2): her D on one channel name of ours, which may not be W.CHANNEL; it goes like any

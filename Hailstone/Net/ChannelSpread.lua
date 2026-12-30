@@ -156,7 +156,7 @@ local function fresh()
 end
 S = fresh()
 
-function Mod.on() return W.CHANNEL_CYCLE_ON == true and SlotsMod.on ~= nil and SlotsMod.on() == true end
+function Mod.on() return W.WUBER_ON ~= false and W.CHANNEL_CYCLE_ON == true and SlotsMod.on ~= nil and SlotsMod.on() == true end
 
 local function driving() return SlotsMod.tester ~= nil and SlotsMod.tester() == true end
 

@@ -88,8 +88,8 @@ local RIDE_KINDS = { R = true, A = true, N = true, C = true, S = true, T = true,
 	G = true, V = true, L = true, Y = true, J = true, U = true }
 Mod.RIDE_KINDS = RIDE_KINDS
 
-local CLASS_BY_ROAD = { WHISPER = "whisper", CHANNEL = "channel", GUILD = "route", PARTY = "route", RAID = "route" }
-local LIMIT_KEY = { whisper = "WHISPER_PER_MIN", list = "LIST_PER_MIN", channel = "CHANNEL_PER_MIN", route = "ROUTE_PER_MIN",
+local CLASS_BY_ROAD = { WHISPER = "whisper", CHANNEL = "channel", OWN = "own", GUILD = "route", PARTY = "route", RAID = "route" }
+local LIMIT_KEY = { whisper = "WHISPER_PER_MIN", list = "LIST_PER_MIN", channel = "CHANNEL_PER_MIN", own = "CHANNEL_PER_MIN", route = "ROUTE_PER_MIN",
 	ride = "RIDE_PER_MIN" }
 
 -- the state (empty at load)
@@ -98,7 +98,7 @@ local head, tail, size = nil, nil, 0 -- the list of entries, newest use first
 local ign = {}                  -- key -> { at = until (math.huge: the session), why }
 local ignSize = 0
 local kept, keptSize = {}, 0     -- key -> { off, all }: the live cut-off of a sender pushed out of S, until it ends
-local count = { seen = 0, dropped = 0, whisper = 0, list = 0, channel = 0, route = 0, ride = 0, ignored = 0 }
+local count = { seen = 0, dropped = 0, whisper = 0, list = 0, channel = 0, own = 0, route = 0, ride = 0, ignored = 0 }
 
 local function now()
 	local base = W.Mod("Net.Base")

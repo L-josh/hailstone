@@ -497,6 +497,7 @@ local noneUntil = -1e9 -- more than CHK.SKIP_MAX names stepped over in one go: n
 -- stepped over in one go (for CHK.SKIP[1] s). Off means whispers only.
 function Mod.off()
 	if not W.CHANNEL_CYCLE_ON then return false end
+	if W.WUBER_ON == false then return true end
 	if now() < noneUntil then return true end
 	return pausedNow(state())
 end
@@ -1626,7 +1627,8 @@ function Mod.passwordAsked(name)
 	local n = lower(name)
 	local spread = W.modules[SPREAD] and W.Mod(SPREAD) or nil
 	local stop = spread ~= nil and spread.isName(n) -- (2.9.9: a stop of Net.ChannelSpread; its box is closed the same way)
-	if not W.CHANNEL_CYCLE_ON or not n or not (Mod.indexOf(n) or n == OLD_L or stop) then return false end
+	local own = W.modules["Net.Own"] and W.Mod("Net.Own").isName(n) -- (Hailstone's own channel: the same)
+	if not W.CHANNEL_CYCLE_ON or not n or not (Mod.indexOf(n) or n == OLD_L or stop or own) then return false end
 	local function close()
 		if not CHK.PASSWORD.dialog or type(StaticPopup_Hide) ~= "function" then return end
 		-- (never in a fight: the dialog is closed once it is over)
@@ -1639,6 +1641,7 @@ function Mod.passwordAsked(name)
 	close()
 	W.After(0, close)
 	if stop then spread.locked(n) return true end
+	if own then W.Mod("Net.Own").refused(n) return true end
 	lockAt[n] = now()
 	Mod.lock(name, "password")
 	return true

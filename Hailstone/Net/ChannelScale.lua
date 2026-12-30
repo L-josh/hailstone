@@ -362,6 +362,7 @@ end
 
 -- The ring layer's expiry pass: a row last heard on a name of the walk lives K.TTL s since then (false: today's rule).
 function Mod.lives(d, t)
+	if type(d) == "table" and d.ownAt and t - d.ownAt <= K.TTL then return true end -- (heard on Hailstone's own channel, Net.Own)
 	if type(d) ~= "table" or not d.chanAt or not d.chanPlace then return false end -- (WuberNet: no place, today's rule)
 	if not (SlotsMod.on and SlotsMod.on()) then return false end
 	if t - d.chanAt > K.TTL then return false end

@@ -24,6 +24,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - Nine languages besides English. Towns and dungeons have their local names, on screen and in the search.
 - The minimap button works with minimap addons such as SexyMap.
 - Shorter text everywhere.
+- A hidden channel of its own beside Wuber's: Hailstone keeps working if Wuber's goes away, and a Warlock hears requests with the window closed.
 - Removed everything that put a player ahead by name or badge.
 - Sellers set any price. There is no lowest one, and nobody is hidden for being cheap. A price starts at 1g.
 - Removed Wuber's logo, art, fonts, sounds and effects.

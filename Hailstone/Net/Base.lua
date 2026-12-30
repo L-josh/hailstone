@@ -702,6 +702,8 @@ local function stopOf(name) -- (2.9.9: Net.ChannelSpread when name is one of its
 	return sp and sp.isName(name) and sp or nil
 end
 
+local function ownMod() return W.modules["Net.Own"] and W.Mod("Net.Own") or nil end -- (Hailstone's own channel)
+
 local function isOurChannel(s)
 	s = str(s)
 	if not s then return false end
@@ -709,7 +711,9 @@ local function isOurChannel(s)
 	if s == W.CHANNEL:lower() then return true end
 	if s == MAIN_CHANNEL:lower() then return true end -- (the old name, while the walk uses another)
 	local chan = chanMod()
-	return chan.isName ~= nil and chan.isName(s) == true or stopOf(s) ~= nil
+	if chan.isName ~= nil and chan.isName(s) == true or stopOf(s) ~= nil then return true end
+	local own = ownMod()
+	return own ~= nil and own.isName(s)
 end
 
 -- Chat filter (self, event, text, author, language, channelString, target, flags, zoneID,
@@ -1362,6 +1366,7 @@ function Mod.leaveOurs(name)
 	local chan = chanMod()
 	local ours = low:find("^wuber") ~= nil
 		and (low == MAIN_CHANNEL:lower() or (chan.isName ~= nil and chan.isName(low) == true) or stopOf(low) ~= nil)
+		or ownMod() ~= nil and ownMod().isName(low)
 	if not ours then
 		W.net.leaveRefused = (W.net.leaveRefused or 0) + 1
 		return false
@@ -1744,6 +1749,7 @@ function Mod.joinRefused(name, kind) -- (Net.Inbox; kind: the notice, NOT_ALLOWE
 	local n = str(name)
 	local stop = n and stopOf(n)
 	if stop then return stop.refused(n) end
+	if n and ownMod() and ownMod().isName(n) then return ownMod().refused(n) end
 	if n and n ~= "" and n:lower():gsub("^%d+%.%s*", "") ~= W.CHANNEL:lower() then
 		-- (with the walk, a refusal of any of our names is a dead sign of that name)
 		local chan = chanMod()

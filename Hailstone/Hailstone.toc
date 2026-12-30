@@ -36,6 +36,7 @@ Core\FlightTimes.lua
 Core\FlightKnown.lua
 Core\Wrapped.lua
 Net\Base.lua
+Net\Own.lua
 Net\Channels.lua
 Net\FindLog.lua
 Net\Update.lua
