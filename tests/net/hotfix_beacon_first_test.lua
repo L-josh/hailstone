@@ -266,6 +266,7 @@ end)
 
 test("hotfix 01 (c): rider keeps channel driver past 1 missed beacon and drops after 150 s silence", function()
 	local w = T.newWorld()
+	w.noOwn = true -- (the rule of WuberNet; on Hailstone's own a listing lives longer: own_channel_test)
 	local d = T.driver(w, ANITA)
 	local r = T.rider(w, BOB)
 	T.settle(w)

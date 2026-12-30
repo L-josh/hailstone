@@ -1047,7 +1047,10 @@ function heardBeacon(addr, name, key, f, proto, via, viaComm, viaOwn) -- (viaOwn
 	d.via = (via == "CHANNEL" or via == nil) and "CHANNEL" or via
 	d.viaComm = (d.via == "CHANNEL" and viaComm) and true or nil -- last heard over the Wuber community
 	if viaOwn then d.ownAt = d.heard
-	elseif Mod.scaleHeard then Mod.scaleHeard(d, f, d.via) end -- (2.6.5 Net.ChannelScale: field 27, the row's channel life)
+	else
+		if d.via == "CHANNEL" then d.elseAt = d.heard end -- (Net.Own only)
+		if Mod.scaleHeard then Mod.scaleHeard(d, f, d.via) end
+	end -- (2.6.5 Net.ChannelScale: field 27, the row's channel life)
 	if d.via == "WHISPER" then
 		d.whisperAt = d.heard
 		fb.answeredAt[key] = d.heard

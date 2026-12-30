@@ -19,7 +19,7 @@ end
 local function gameMax(c)
 	local top = 0
 	for _, ch in ipairs(c.player.channels) do
-		if ch.name ~= c.W.CHANNEL and ch.index > top then top = ch.index end
+		if ch.name ~= c.W.CHANNEL and not c.W.Mod("Net.Own").isName(ch.name) and ch.index > top then top = ch.index end
 	end
 	return top
 end

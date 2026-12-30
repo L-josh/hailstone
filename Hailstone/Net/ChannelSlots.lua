@@ -1669,17 +1669,21 @@ end
 Mod.coldHash = coldHash -- (tests)
 
 -- Whether she lists any driver (key: that driver).
+-- (Hailstone) Who is known over Hailstone's own channel alone is not counted: that says nothing of Wuber's.
+local function ownMod() return W.modules["Net.Own"] and W.Mod("Net.Own") or nil end
 local function listsAnyone(key)
 	local d = type(W.drivers) == "table" and W.drivers or nil
 	if key then return d ~= nil and d[key] ~= nil end
-	return d ~= nil and next(d) ~= nil
+	if d == nil or next(d) == nil then return false end
+	local own = ownMod()
+	return own == nil or own.othersListed()
 end
 
 -- (2.9.6) Whether she lists somebody, but fewer than K.FEW drivers she heard herself (a told row proves nobody).
 local function listsFew()
-	local n = 0
+	local n, own = 0, ownMod()
 	for _, d in pairs(type(W.drivers) == "table" and W.drivers or {}) do
-		if type(d) == "table" and not d.told then
+		if type(d) == "table" and not d.told and not (own and own.only(d)) then
 			n = n + 1
 			if n >= K.FEW then return false end
 		end
@@ -2013,6 +2017,7 @@ function Mod.coldMatch(key, id)
 	for _ in pairs(c.senders) do n = n + 1 end
 	if n >= K.COLD_SENDERS then return false end
 	c.senders[key] = true
+	if ownMod() then ownMod().answered(key) end
 	S.stats.coldTaken = S.stats.coldTaken + 1
 	return true
 end

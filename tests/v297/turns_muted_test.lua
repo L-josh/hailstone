@@ -3,8 +3,10 @@
 local T = ...
 local test, eq, ok = T.test, T.eq, T.ok
 
-test("turns muted: nobody stands in for a driver known by whisper only: one whisper for each asker", function()
+for _, own in ipairs({ false, true }) do
+test("turns muted: nobody stands in for a driver known by whisper only: one whisper for each asker" .. (own and ", still heard on Hailstone's own channel" or ""), function()
 	local w, cs = T.newWorld({ seed = 297 }), {}
+	w.noOwn = not own
 	for i, name in ipairs({ T.ANITA, T.BOB, T.ANA }) do cs[i] = T.driver(w, name, { spot = "Orgrimmar", version = "2.9.9" }) end
 	T.settle(w)
 	for _, c in ipairs(cs) do
@@ -16,7 +18,7 @@ test("turns muted: nobody stands in for a driver known by whisper only: one whis
 	for name in pairs(w.channels) do if name:match("^wuber") then w:muteChannel(name, a, true) end end
 	w:advance(1500)
 	local row = cs[2].W.drivers[a.W.myKey]
-	ok(row and row.state == "open" and row.via == "WHISPER", "he knows her by whisper only")
+	ok(row and row.state == "open" and (own and row.ownAt ~= nil or row.via == "WHISPER"), "he knows her by " .. (own and "our own channel" or "whisper only"))
 	w:addBot("Rita Rider", { spot = "Ratchet", faction = a.player.faction })
 	w:botWhisper("Rita Rider", a, "summon Orgrimmar")
 	w:advance(20)
@@ -38,3 +40,4 @@ test("turns muted: nobody stands in for a driver known by whisper only: one whis
 	round("asked again after the ride")
 	T.clean(w)
 end)
+end

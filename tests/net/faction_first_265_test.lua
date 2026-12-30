@@ -269,6 +269,7 @@ end)
 -- reach nobody hears a driver there or nowhere. Until 2.9.19 one question of a 2.6.4 client took the driver off that name.
 test("faction first: a driver a 2.6.4 client asked is listed, by the driver's own word, by a rider of the second name whose whispers are lost", function()
 	local w = slotsWorld(13)
+	w.noOwn = true -- (what the second name is for: on Hailstone's own the rider would hear the driver at once)
 	local d = T.driver(w, ANITA, { netOnly = true })
 	local other = T.driver(w, T.BEA, { netOnly = true })
 	local old = oldRider(w, BOB)

@@ -8,7 +8,7 @@
 --   Its messages have a prefix of their own (W.OWN_PREFIX), so Wuber may change its own as it likes.
 --   A name the game refuses, or somebody locked, is passed over for K.REFUSED s and the next of K.NAMES is joined.
 -- API: (none)
--- Internals: isName, is, Name, Index, check, queue, throttled, refused, twice, asked, stats, K
+-- Internals: isName, is, Name, Index, check, queue, throttled, refused, twice, asked, only, answered, othersListed, stats, K
 -- Uses: Net.Base
 -- Later: Net.Channels (the words, the limit), Net.Transport (sendOwn), Net.Beacons (dOwn, qArgs, heardWhisperPing)
 -- Events: listens none (Net.Inbox tells it); W.OnLogin
@@ -33,6 +33,7 @@ local K = {
 	ASK_GAP = 60,        -- s between two questions
 	ANSWERS = 6,         -- about so many Warlocks answer a question
 	AGAIN = 10,          -- s after a listing the game threw away until it goes again
+	ELSE = 660,          -- s a Warlock heard on Wuber's channel, or who answered there, counts there (Net.ChannelScale K.TTL)
 	TWICE = 30,          -- s in which the same words on the other channel count as one message
 }
 Mod.K = K
@@ -42,6 +43,7 @@ local tryAt, fails, readyAt = -1e9, 0, nil
 local inName             -- the name she was in at the last look
 local askAt = -1e9
 local sideAt = {}
+local answeredAt = {}    -- [key] = when that Warlock last answered a question on Wuber's channel
 local heardText = {}     -- key .. text -> { at, own }
 local stats = { sent = 0, heard = 0, echoes = 0, joins = 0, refused = 0, throttled = 0, twice = 0 }
 Mod.stats = stats
@@ -235,6 +237,23 @@ function Mod.twice(key, text, own)
 		return true
 	end
 	heardText[id] = { at = t, own = own }
+	return false
+end
+
+-- Whether a listed Warlock is known over Hailstone's own channel (and the whispers that follow from it) alone. For Wuber's channels such a row does not count: a rider
+-- who lists nobody else still asks there, and still leaves a name of theirs that is silent, as without this file.
+function Mod.only(d)
+	if type(d) ~= "table" or not d.ownAt then return false end
+	return now() - math.max(d.elseAt or -1e9, answeredAt[d.key or ""] or -1e9) > K.ELSE
+end
+-- This Warlock answered a question of hers on Wuber's channel (Net.ChannelSlots coldMatch).
+function Mod.answered(key) answeredAt[key] = now() end
+
+-- Whether anybody is listed who is known otherwise.
+function Mod.othersListed()
+	for _, d in pairs(type(W.drivers) == "table" and W.drivers or {}) do
+		if not Mod.only(d) then return true end
+	end
 	return false
 end
 

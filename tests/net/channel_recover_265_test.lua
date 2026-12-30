@@ -111,7 +111,7 @@ test("channel 2.6.5: sends refused with 'not in that channel' -> given up after 
 	local now_ = entry(d)
 	-- the 2.6.0 rule: never a number below the game's own channels
 	for _, ch in ipairs(d.player.channels) do
-		if ch ~= now_ then ok(ch.index < now_.index, "the game's channel " .. ch.name .. " keeps a lower number (" .. ch.index .. " < " .. now_.index .. ")") end
+		if ch ~= now_ and not d.W.Mod("Net.Own").isName(ch.name) then ok(ch.index < now_.index, "the game's channel " .. ch.name .. " keeps a lower number (" .. ch.index .. " < " .. now_.index .. ")") end
 	end
 	ok(#d.player.channels >= 2, "(the game's own channels are there)")
 	T.clean(w)

@@ -85,11 +85,12 @@ test("#19 a changed-state beacon goes behind a ride whisper and replaces the que
 	g[7] = "paused"
 	zed.W.SendChannel("D", unpack(g, 1, #f - 1))
 	w:advance(25)
-	local dCount, dAt, aAt = 0, nil, nil
+	local dCount, dAt, aAt, ownLast = 0, nil, nil, nil
 	for i = from + 1, #w.addonLog do
 		local e = w.addonLog[i]
 		if e.from == zed.player.name then
-			if e.text:sub(1, 2) == "D~" and e.chatType == "CHANNEL" then
+			if e.text:sub(1, 2) == "D~" and e.prefix == "HAIL" then ownLast = e.text end -- (Hailstone's own has its own queue)
+			if e.text:sub(1, 2) == "D~" and e.prefix == "WUBER" and e.chatType == "CHANNEL" then
 				dCount = dCount + 1
 				dAt = dAt or i
 			end
@@ -98,6 +99,7 @@ test("#19 a changed-state beacon goes behind a ride whisper and replaces the que
 	end
 	ok(dAt, "control: the changed beacon went out")
 	eq(dCount, 1, "the stale queued beacon was replaced, not sent as well")
+	ok(ownLast and ownLast:find("~paused~"), "on Hailstone's own channel the last word is the new one: " .. tostring(ownLast))
 	ok(not aAt or aAt < dAt, "a ride whisper went after the beacon")
 	T.clean(w, { throttled = true })
 end)

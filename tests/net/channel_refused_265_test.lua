@@ -47,6 +47,20 @@ local function countJoins(w, c)
 	return n
 end
 
+-- Her leaves of Wuber's names and of Hailstone's own.
+local function countLeaves(w, c)
+	local n = { wuber = 0, own = 0 }
+	local real = w.leaveChannel
+	function w.leaveChannel(self, client, cname, now_)
+		local before = client.leftChannels or 0
+		real(self, client, cname, now_)
+		if client ~= c or (client.leftChannels or 0) == before then return end
+		local k = c.W.Mod("Net.Own").isName(cname) and "own" or "wuber"
+		n[k] = n[k] + 1
+	end
+	return n
+end
+
 local function refused(w, from)
 	local k = 0
 	for _, e in ipairs(w.addonLog) do
@@ -74,6 +88,7 @@ test("channel refused 265: the game refuses WuberNet on every join: given up at 
 		refuseSendsWhileDeaf(w, d)
 		refuseSendsWhileDeaf(w, r)
 		local dj, rj = countJoins(w, d), countJoins(w, r)
+		local dl, rl = countLeaves(w, d), countLeaves(w, r)
 		T.settle(w, 10)
 		T.goOnline(d)
 		w:advance(1200) -- (20 min: the session of the test was 18 min)
@@ -83,7 +98,9 @@ test("channel refused 265: the game refuses WuberNet on every join: given up at 
 			ok(listed(c) == nil, "seed " .. seed .. ": the " .. who .. " is not left listed in the refused channel")
 			eq(c.W.OnNetwork(), false, "seed " .. seed .. ": the " .. who .. " knows it is off the channel")
 			ok(jn[1] <= 2, "seed " .. seed .. ": the " .. who .. " joined at most twice in 20 min: the first and one try after 10 min (" .. jn[1] .. ")")
-			ok((c.leftChannels or 0) <= 2, "seed " .. seed .. ": the " .. who .. " left at most twice (" .. tostring(c.leftChannels) .. ")")
+			local left = (c == d) and dl or rl
+			ok(left.wuber >= 1 and left.wuber <= 2, "seed " .. seed .. ": the " .. who .. " left at most twice (" .. left.wuber .. ")")
+			ok(left.own >= 1 and left.own <= 3, "seed " .. seed .. ": the " .. who .. " left each name of our own once (" .. left.own .. ")")
 			ok(barredLines(c) >= 1, "seed " .. seed .. ": the find log says the channel was given up")
 			ok(not c.W.net.warned, "seed " .. seed .. ": no line in chat")
 			ok(c.W.Mod("Net.Base").barred(), "seed " .. seed .. ": the " .. who .. " waits before the next try")

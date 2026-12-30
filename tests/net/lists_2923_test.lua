@@ -48,7 +48,7 @@ end
 local function fromMe(w, name, from, kind)
 	local n = 0
 	for _, e in ipairs(w.addonLog) do
-		if e.from == name and e.chatType == "CHANNEL" and e.at >= from and tostring(e.text):match("^" .. kind .. "~") then n = n + 1 end
+		if e.from == name and e.prefix == "WUBER" and e.chatType == "CHANNEL" and e.at >= from and tostring(e.text):match("^" .. kind .. "~") then n = n + 1 end
 	end
 	return n
 end
@@ -216,8 +216,8 @@ test("lists 2923: one driver heard just before the first question: the rider ask
 		for _, d in ipairs(ds) do if r.W.drivers[key(d)] then n = n + 1 end end
 		eq(n, 4, "seed " .. seed .. (one and ", room for one name" or ", room for two") .. ": the four others listed")
 		local from = 0
-		for _, e in ipairs(w.addonLog) do if e.from == "Rida Way" and e.chatType == "CHANNEL" and tostring(e.text):match("^Q~") then from = from + 1 end end
-		eq(from, 1, "with one question on the channel")
+		for _, e in ipairs(w.addonLog) do if e.from == "Rida Way" and e.prefix == "WUBER" and e.chatType == "CHANNEL" and tostring(e.text):match("^Q~") then from = from + 1 end end
+		eq(from, 1, "with one question on Wuber's channel")
 		T.clean(w)
 	end end
 end)

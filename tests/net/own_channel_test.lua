@@ -246,6 +246,67 @@ test("own channel: the same words on both channels count once", function()
 	T.clean(w)
 end)
 
+-- Six Warlocks here who cannot get into any of Wuber's channels (so none of them can pass Wuber's people on), three who are on
+-- Wuber's alone: a list full of ours must not keep the rider from asking there.
+test("own channel: a rider who lists many of ours still finds Wuber's people at once", function()
+	local w = world()
+	local ours, theirs, shut = {}, {}, {}
+	local L = { "a", "b", "c", "d", "e", "f" }
+	for i = 1, 6 do ours[i] = w:addClient("Hail" .. L[i] .. " Stone", { spot = "Ratchet", class = "WARLOCK", shards = 10 }) shut[ours[i]] = true end
+	w.noOwn = true
+	for i = 1, 3 do theirs[i] = w:addClient("Wub" .. L[i] .. " Er", { spot = "Ratchet", class = "WARLOCK", shards = 10 }) end
+	w.noOwn = false
+	local name = theirs[1].W.Mod("Net.Channels").Name
+	for i = 1, 18 do w:disableChannel(name(i), function(c) return shut[c] == true end) end
+	w:disableChannel("WuberNet", function(c) return shut[c] == true end)
+	look(unpack(ours)) look(unpack(theirs))
+	w:advance(40)
+	for _, l in ipairs({ ours, theirs }) do for _, c in ipairs(l) do T.goOnline(c, { price = 15000 }) end end
+	w:advance(300)
+	local r = rider(w)
+	w:advance(90)
+	for _, c in ipairs(ours) do ok(lists(r, c.player.name), "setup: " .. c.player.name .. " is listed, the window still shut") end
+	look(r)
+	ok(waitFor(w, 15, function()
+		for _, c in ipairs(theirs) do if not lists(r, c.player.name) then return false end end
+		return true
+	end), "all three of Wuber's within 15 seconds")
+	T.clean(w)
+end)
+
+test("own channel: a Warlock who is gone without a word leaves the list within eleven minutes", function()
+	local w = world({ wuberNamesDead = true })
+	local d, r = warlock(w), rider(w)
+	look(d, r)
+	w:advance(60)
+	T.goOnline(d, { price = 15000 })
+	ok(waitFor(w, 20, function() return lists(r) end), "listed")
+	w:splitChannel(d, "silent")
+	local send = w.sendAddon
+	w.sendAddon = function(self, c, prefix, text, chatType, target, ...)
+		if chatType == "WHISPER" and (c == d or target == NYX) then return 0 end -- (nothing reaches her or comes from her)
+		return send(self, c, prefix, text, chatType, target, ...)
+	end
+	w:advance(700)
+	ok(not lists(r), "off the list")
+	T.clean(w)
+end)
+
+test("own channel: alone in the chat list it makes way for a channel of the game's that comes late", function()
+	local w = world({ wuberNamesDead = true })
+	local r = rider(w)
+	look(r)
+	w:advance(60)
+	ok(isIn(r, OURS), "in ours")
+	local function at(name) for _, ch in ipairs(r.player.channels) do if ch.name == name then return ch.index end end end
+	local was = at(OURS)
+	w:gameChannelArrives(r, "Services")
+	w:advance(20)
+	eq(at("Services"), was, "it has the number ours had")
+	ok(at(OURS) > was, "ours behind it")
+	T.clean(w)
+end)
+
 test("own channel: a /reload stays in it and asks who is driving", function()
 	local w = world({ wuberNamesDead = true })
 	local d, r = warlock(w), rider(w)

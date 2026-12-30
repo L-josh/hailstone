@@ -1500,7 +1500,7 @@ end
 -- Never moves ours past a channel of the player's that sits after the last of the game's.
 -- Without the swap nothing is done: leaving and joining again would take the same lowest free
 -- number.
-local slotSwaps, stopSwaps, moving = 0, 0, false -- (stopSwaps: 2.9.9, those of the stops, so they never use up the first name's)
+local slotSwaps, stopSwaps, moving = 0, 0, false -- (stopSwaps: 2.9.9, those of the stops and of Hailstone's own channel, so they never use up the first name's)
 
 -- The number of a joined channel by name, else nil.
 local function indexOfName(name)
@@ -1533,15 +1533,15 @@ local function keepAfterGame()
 	if type(swap) ~= "function" then return end
 	if type(W.InCombat) == "function" and W.InCombat() then return end -- (the next update or the 10 s check)
 	local mine = ourJoined()
-	if not W.ChannelIndex() then -- (2.9.9: in stops alone, while the first name does not work: those make way too)
-		local stop = false
-		for _, name in ipairs(mine) do stop = stop or stopOf(name) ~= nil end
+	if not W.ChannelIndex() then -- (2.9.9: in stops alone, while the first name does not work: those make way too; Hailstone's own as well)
+		local stop, own = false, ownMod()
+		for _, name in ipairs(mine) do stop = stop or stopOf(name) ~= nil or own ~= nil and own.isName(name) end
 		if not stop then return end
 	end
 	moving = true
 	-- (every name of ours, not only W.CHANNEL: a NEXT left below the city's channels pushes them down a number)
 	for _, name in ipairs(mine) do
-		local ours, stop = indexOfName(name), stopOf(name) ~= nil
+		local ours, stop = indexOfName(name), stopOf(name) ~= nil or ownMod() ~= nil and ownMod().isName(name)
 		for _ = 1, 10 do
 			if not ours then break end
 			local lastGame, nextUp

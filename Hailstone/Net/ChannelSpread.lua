@@ -288,7 +288,9 @@ local function needPosts(t)
 end
 
 local function listsAnyone()
-	return type(W.drivers) == "table" and next(W.drivers) ~= nil
+	if type(W.drivers) ~= "table" or next(W.drivers) == nil then return false end
+	local own = W.modules["Net.Own"] and W.Mod("Net.Own") -- (Hailstone's own channel says nothing of Wuber's)
+	return not own or own.othersListed()
 end
 
 -- Whether one of them may be of use to her: heard by herself, and not one who leaves her requests without a ride while their
@@ -302,9 +304,9 @@ end
 
 -- Drivers this client heard themselves (a told row proves nobody).
 local function firstHand()
-	local n = 0
+	local n, own = 0, W.modules["Net.Own"] and W.Mod("Net.Own")
 	for _, d in pairs(type(W.drivers) == "table" and W.drivers or {}) do
-		if type(d) == "table" and not d.told then n = n + 1 end
+		if type(d) == "table" and not d.told and not (own and own.only(d)) then n = n + 1 end
 	end
 	return n
 end
