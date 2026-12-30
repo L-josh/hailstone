@@ -196,6 +196,7 @@ end)
 
 test("network cells 2.6.6: a leave due in a fight waits for it and goes exactly once when it ends", function()
 	local w = slotsWorld(55)
+	w.noListen = true
 	local r = T.rider(w, TESTCHAR, { channels = 19 })
 	r.W.ChannelLogOn = true
 	T.settle(w, 40)

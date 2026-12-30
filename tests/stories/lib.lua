@@ -195,7 +195,7 @@ return function(T)
 	-- a summon asked for where nobody summons to
 	function P.ask(c, place, copper)
 		P.find(c, place)
-		mustSee(c, "^No Warlocks$")
+		P.soon(c, "^No Warlocks$", 50) -- (until then: Looking for Warlocks)
 		P.price(c, c.W.UIMod("UI.Ride").want.price, copper)
 		press(c, "^Request summon$")
 		P.shrunk(c, true)

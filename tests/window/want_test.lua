@@ -69,6 +69,8 @@ test("window: a request reaches the Warlock who stands there, and becomes a trip
 	r.W.UIMod("UI.Ride").search:SetText("everlook")
 	w:advance(1)
 	press(r, r.W.UIMod("UI.Ride").list.rows[1]) -- (its name stands on the map too)
+	mustSee(r, "^Looking for Warlocks$")
+	w:advance(45)
 	mustSee(r, "^No Warlocks$")
 	local want = r.W.UIMod("UI.Ride").want
 	want.price.gold:SetFocus()

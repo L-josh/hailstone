@@ -8248,6 +8248,8 @@ function World:addClient(name, opts)
 		if slots == nil then slots = self.channelSlots end
 		client.W.CHANNEL_SLOTS_ON = slots == true
 		-- (Net.Own) w.noOwn = true: without Hailstone's own channel, for a test that counts the places of Wuber's
+		-- (Net.Keep) w.noListen = true: off Wuber's channel with the window shut, for a test of how it is left
+		if self.noListen then client.W.LISTEN_ON = false end
 		if self.noOwn and client.W.modules["Net.Own"] then client.W.Mod("Net.Own").K.NAMES = 0 end
 	end
 	local drv = client.W and client.W.Drive

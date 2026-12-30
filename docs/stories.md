@@ -4,7 +4,7 @@ Each story is played from start to end by made-up players in a small copy of the
 
 Run: `lua5.1 tests/run.lua --files=stories`
 
-303 stories, all passing on 2026-12-31.
+304 stories, all passing on 2026-12-31.
 
 Beside them, AI players use the addon like people who have never seen it: [PLAY.md](../tests/PLAY.md). What they find becomes a story.
 
@@ -41,6 +41,7 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - A rider's request runs out after half an hour and can be asked again
 - A rider's request is answered by two Warlocks; the rider takes the second
 - Typed fast and Enter at once: the place typed opens, not the one that was on top before
+- A rider opens the window while Warlocks are still coming in, then again later
 
 [money_test](../tests/stories/money_test.lua)
 

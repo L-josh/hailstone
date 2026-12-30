@@ -479,6 +479,8 @@ test("window: places hold their people; search, pick, back", world(function()
 	M.search:SetText("gadgetzan")
 	w:advance(1)
 	press(r, "^Gadgetzan$")
+	for _ = 1, 50 do w:advance(1) if not r.W.Looking() then break end end
+	w:advance(1)
 	mustSee(r, "^No Warlocks$")
 	mustSee(r, "^Request summon$")
 	press(r, "^Gadgetzan$")

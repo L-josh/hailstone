@@ -92,6 +92,7 @@ W.CHANNEL = "WuberNet"  -- the hidden chat channel the network runs on
 -- (Hailstone) Everybody with Hailstone is in its own hidden channel (Net/Own.lua), and beside it on Wuber's channels. false
 -- drops Wuber: its channels are left and nothing is said there any more. Hailstone's own goes on as it is.
 W.WUBER_ON = true
+W.LISTEN_ON = true       -- (Hailstone) in Wuber's channel with the window shut too, only listening: the list is ready (Net/Keep.lua)
 W.OWN_PREFIX = "HAIL"   -- addon message prefix on Hailstone's own channel: the game counts each prefix by itself, so nothing there slows a ride
 W.HAIL_KINDS = { HP = true, HC = true, HJ = true, HV = true, HO = true } -- what only Hailstone understands: never on Wuber's channels
 W.PROTO = 1             -- protocol version carried in every message

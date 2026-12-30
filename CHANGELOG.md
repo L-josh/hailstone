@@ -20,6 +20,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - Once you book, the window makes way for a small bar with the status and Cancel. Closing the window never cancels.
 - Pop-ups while the window is closed.
 - Sign up or start and the window closes. Nothing stays on the screen until there is work for you.
+- The list of Warlocks is ready when you open the window, also after a /reload. Right after a login it says "Looking for Warlocks" while they come in.
 - Call a Warlock: a group finds one nearby to summon who is missing.
 - Summon offers heard in chat are shared between players and marked "From chat".
 - Nine languages besides English. Towns and dungeons have their local names, on screen and in the search.

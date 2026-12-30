@@ -90,6 +90,13 @@ elseif scene == "book" then
 	print("offer", o and o.state, o and o.key)
 else UI.Open("Ride") end
 if scene == "strip" then UI.Hide() end
+if scene:find("^load") then -- (Warlocks are still coming in: nobody yet, two of them, a place that is open)
+	me.W.Looking = function() return true end
+	if scene ~= "load_some" then for k in pairs(me.W.drivers) do me.W.drivers[k] = nil end me.W.DriversSorted = function() return {} end
+	else for i, k in ipairs({ "tilda grimsby", "morra blackreed" }) do me.W.drivers[k] = nil end end
+	UI.Refresh(true)
+	if scene == "load_place" then me.W.UIMod("UI.Ride").OpenPlace("Everlook") end
+end
 if scene == "options" then UI.OpenOptions() me.W.db.hidden = { ["bad egg"] = true, ["sly fox"] = true } end
 if scene == "find_mage" or scene == "find_empty" then
 	UI.Open("Food")

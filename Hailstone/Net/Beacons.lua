@@ -1041,6 +1041,7 @@ function heardBeacon(addr, name, key, f, proto, via, viaComm, viaOwn) -- (viaOwn
 	if W.HeardVersion then W.Safe("version", W.HeardVersion, key, f[11]) end -- round 11: "a newer Wuber is out" (Net.Update)
 	d.badge = W.ValidBadge(f[12])
 	d.proto = proto
+	d.word = { f = f, proto = proto, own = viaOwn } -- (Net.Keep saves it)
 	d.heard = now()
 	local realm = W.CleanRealm(f[15])
 	d.realm = realm ~= "" and realm or nil -- the driver's internal realm (shown only)

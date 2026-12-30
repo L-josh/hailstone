@@ -468,6 +468,7 @@ function Mod.role()
 	if delivering() or portals() then S.eatsAt = t end
 	if recent(S.driveAt, t) then return "driver" end
 	if recent(S.uiAt, t) or recent(S.eatsAt, t) then return "rider" end
+	if W.LISTEN_ON and W.loggedIn then return "rider" end -- (Hailstone, Net.Keep: the same, for everybody)
 	if eatsListening() then return "rider" end -- (2.8.3: listens only; every send of a rider waits for her window, S.uiAt)
 	return nil
 end

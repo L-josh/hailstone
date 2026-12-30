@@ -13,6 +13,7 @@ end
 local function rider()
 	local w = T.newWorld()
 	w.channelCycle, w.channelSlots, w.channelLimit = true, true, 20 -- (as in the game: names are joined and left)
+	w.noListen = true -- (else it stays in the channel, window shut or not)
 	local c = w:addClient(TESTCHAR, { spot = "Orgrimmar", class = "WARRIOR" })
 	w:advance(30)
 	c:slash("/hail")

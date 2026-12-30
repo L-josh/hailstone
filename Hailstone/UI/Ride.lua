@@ -13,7 +13,7 @@ local UI, C, L = W.UI, W.UI.C, W.L
 local search, list, people, progress, want, block, spin, caller, head
 local group, member, ask, leave
 local at -- the place that is open, or nil
-local openedAt
+local seek -- "Looking for Warlocks" under a list that still fills
 
 ---------------------------------------------------------------------------
 -- The list
@@ -391,6 +391,19 @@ local function build(f)
 	spin = CreateFrame("Frame", nil, list, "LoadingSpinnerTemplate")
 	spin:SetSize(48, 48)
 	spin:SetPoint("CENTER", 0, 20)
+	spin.text = K.Text(spin, "GameFontNormalLarge", nil, nil, 280, "CENTER")
+	spin.text:SetPoint("TOP", spin, "BOTTOM", 0, -10)
+	spin.text:SetText(L["Looking for Warlocks"])
+	seek = CreateFrame("Frame", nil, f)
+	seek:SetPoint("BOTTOM", 0, 8)
+	seek:SetSize(300, 40)
+	seek.text = K.Text(seek, "GameFontNormal", nil, nil, 250, "CENTER")
+	seek.text:SetPoint("CENTER", 14, 0)
+	seek.text:SetText(L["Looking for Warlocks"])
+	seek.spin = CreateFrame("Frame", nil, seek, "LoadingSpinnerTemplate")
+	seek.spin:SetSize(48, 48)
+	seek.spin:SetScale(0.5)
+	seek.spin:SetPoint("RIGHT", seek, "CENTER", 12 - seek.text:GetStringWidth(), 0)
 	group = K.Text(f, "GameFontRed", nil, nil, 300, "CENTER")
 	group:SetPoint("BOTTOM", 0, 52)
 	group:SetText(L["Leave your group to book"])
@@ -435,6 +448,8 @@ local function refresh()
 	list:SetShown(on and not at)
 	people:SetShown(on and at ~= nil)
 	block:SetText(on and W.InCombat() and L["In combat"] or "")
+	local looking = W.Looking() and on -- (Warlocks are still coming in)
+	seek:Hide()
 	if not on then
 		want:Set(nil)
 		list.bar:Hide()
@@ -459,12 +474,13 @@ local function refresh()
 		people:Set(UI.Steady(people, here, at), "")
 		local to = UI.Map.PlaceXY(at)
 		if me and to then scene.lines = { { me, to, true } } end
-		want:Set(free and at or nil, can)
+		want:Set(free and at or nil, can, looking)
 	else
 		people.bar:Hide()
 		want:Set(nil)
-		local waiting = #places == 0 and text == "" and GetTime() - openedAt < 3 -- (only the first look: nobody was heard yet)
+		local waiting = looking and #places == 0 and text == ""
 		spin:SetShown(waiting)
+		seek:SetShown(looking and not waiting and not (ask:IsShown() or leave:IsShown() or member:IsShown()))
 		local rows = {}
 		for _, p in ipairs(places) do rows[#rows + 1] = p end
 		if not waiting then for _, p in ipairs(more) do rows[#rows + 1] = p end end
@@ -479,7 +495,6 @@ UI.Screen("Ride", {
 	build = build, refresh = refresh,
 	show = function()
 		if not UI.Journey() then shuffle() end
-		openedAt = openedAt or GetTime()
 		at = at or UI.Wanting() and UI.Wanting().place or W.RideActive() and W.ride.dest or nil -- (the page a Cancel leads back to)
 		UI.Map.onPin = function(pin, on)
 			for _, r in ipairs(list.rows) do
