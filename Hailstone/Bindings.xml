@@ -1,0 +1,14 @@
+<Bindings>
+	<!-- Hailstone's place in the game's own Key Bindings list (Options, Key Bindings, "Hailstone").
+	     The game loads this file from the addon folder by itself: the TOC must not list it (a listed copy registers twice).
+	     The heading and the names are the globals BINDING_HEADER_HAILSTONE, BINDING_NAME_HAILSTONE_TOGGLE and
+	     "BINDING_NAME_CLICK HailstoneDriveButton:LeftButton", set by the UI. No search words on the entries: they taint
+	     the game's Options search.
+	     The first runs the /hail handler, SlashCmdList.HAILSTONE (opens or closes the window; nothing secure).
+	     The big button is a CLICK binding on the secure HailstoneDriveButton, so the key is a real key press on it, as
+	     SetOverrideBindingClick makes it too (Drive/Button.lua). -->
+	<Binding name="HAILSTONE_TOGGLE" header="HAILSTONE" category="ADDONS">
+		if SlashCmdList and SlashCmdList["HAILSTONE"] then SlashCmdList["HAILSTONE"]("") end
+	</Binding>
+	<Binding name="CLICK HailstoneDriveButton:LeftButton" category="ADDONS"/>
+</Bindings>

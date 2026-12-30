@@ -1,0 +1,15 @@
+Hailstone
+Copyright (c) 2026 Hailstone contributors.
+Based on Wuber 2.9.33, copyright (c) 2026 Anita Lift. Changed from 30 December 2026 on; see CHANGELOG.md.
+Licensed under the GNU General Public License, version 3 only (SPDX: GPL-3.0-only). The full text is in LICENSE.
+There is no warranty; see the licence.
+
+Hailstone ships none of Wuber's art, logo, wordmark, fonts or sounds.
+
+The localisation code in Hailstone/Core/Locale.lua and the layout of Hailstone/Locales/ come from Polestar by way of Wuber:
+Copyright (c) 2026 The Polestar authors, GNU General Public License, version 3.
+
+Wuber's own notice is kept in NOTICE-WUBER.
+
+World of Warcraft and Blizzard Entertainment are trademarks of Blizzard Entertainment, Inc. Hailstone is a fan-made addon,
+not made, endorsed or supported by Blizzard. It ships no Blizzard art; it uses the game's own at run time.

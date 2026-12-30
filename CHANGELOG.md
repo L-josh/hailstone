@@ -1,0 +1,28 @@
+# Changelog
+
+## 1.0.0 (2026-12-30)
+
+First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
+
+- New window in the game's own style: pick a place on the world map, then a Warlock.
+- Mage portals: offer, book, group up, pay, portal.
+- Paid clickers: sign up, get offers with the pay, or join automatically.
+- A Warlock without a group can hire clickers when a rider books.
+- Thumbs up or down after a trip, shown as a percentage. Never used for sorting.
+- How often you used someone, instead of the trip count they claim.
+- Trips and favourites are copied from Wuber when both are on.
+- Request a summon where no Warlock is: Warlocks in that zone get a pop-up, you get one when somebody comes.
+- Every place is on the map and in the list.
+- Find a Mage: the game's own player search lists Mages without the addon; one click whispers one.
+- Every whisper starts with [Hailstone].
+- A settings page in the window, behind the cog.
+- A Warlock's clickers are filled in from the group by themselves.
+- Once you book, the window makes way for a small bar with the status and Cancel. Closing the window never cancels.
+- Pop-ups while the window is closed.
+- Call a Warlock: a group finds one nearby to summon who is missing.
+- Summon offers heard in chat are shared between players and marked "From chat".
+- Nine languages besides English. Towns and dungeons have their local names, on screen and in the search.
+- The minimap button works with minimap addons such as SexyMap.
+- Shorter text everywhere.
+- Removed everything that put a player ahead by name or badge.
+- Removed Wuber's logo, art, fonts, sounds and effects.

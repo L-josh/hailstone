@@ -1,0 +1,147 @@
+## Interface: 16001
+## Title: Hailstone
+## Notes: Book summons, portals and food.
+## Author: Hailstone contributors, based on Wuber by Anita Lift
+## X-License: GPL-3.0-only
+## Version: 1.0.0
+## SavedVariables: HailstoneDB
+## OptionalDeps: OpenMap
+## Category: Transportation
+## IconTexture: Interface\Icons\INV_Misc_Rune_06
+## AddonCompartmentFunc: HailstoneOnCompartmentClick
+## AddonCompartmentFuncOnEnter: HailstoneOnCompartmentEnter
+## AddonCompartmentFuncOnLeave: HailstoneOnCompartmentLeave
+
+# Engine
+Core\Registry.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core\Locale.lua
+Core\Base.lua
+Core\Stats.lua
+Core\Runtime.lua
+Core\Perf.lua
+Core\Words.lua
+Core\Places.lua
+Core\Flights.lua
+Core\FlightPaths.lua
+Core\FlightTimes.lua
+Core\FlightKnown.lua
+Core\Wrapped.lua
+Net\Base.lua
+Net\Channels.lua
+Net\FindLog.lua
+Net\Update.lua
+Net\Counts.lua
+Net\Community.lua
+Net\Transport.lua
+Net\Beacons.lua
+Net\DriverList.lua
+Net\Requests.lua
+Net\Rides.lua
+Net\Favourites.lua
+Net\Notes.lua
+Net\Discovery.lua
+Net\Outreach.lua
+Net\Heard.lua
+Net\Flights.lua
+Net\Inbox.lua
+Net\Rings.lua
+Net\RingBudget.lua
+Net\RingGuard.lua
+Net\RingRider.lua
+Net\RingTurn.lua
+Net\RingList.lua
+Net\RingTrust.lua
+Net\GroupRoute.lua
+Net\Portal.lua
+Net\Raincheck.lua
+Net\Bounty.lua
+Net\Provider.lua
+Net\GroupFinder.lua
+Net\Clickers.lua
+Net\BusyZones.lua
+Net\ForYou.lua
+Net\Heading.lua
+Net\ChannelSlots.lua
+Net\ChannelScale.lua
+Net\ChannelSpread.lua
+Net\Slots.lua
+Net\Explore.lua
+Net\Ports.lua
+Net\Who.lua
+Net\Call.lua
+Net\FindMage.lua
+Net\Jobs.lua
+Net\Votes.lua
+Drive\Core.lua
+Drive\Places.lua
+Drive\Careful.lua
+Drive\AutoReply.lua
+Drive\Team.lua
+Drive\Queue.lua
+Drive\Leads.lua
+Drive\Chat.lua
+Drive\Trade.lua
+Drive\Service.lua
+Drive\Roam.lua
+Drive\LineTest.lua
+Drive\Ready.lua
+Drive\Raid.lua
+Drive\Log.lua
+Core\Import.lua
+Drive\Cast.lua
+Drive\Plan.lua
+Drive\AutoLines.lua
+Drive\Button.lua
+Drive\Net.lua
+Drive\Bell.lua
+Drive\Danger.lua
+Drive\Kitchen.lua
+Drive\Cut.lua
+Drive\Raincheck.lua
+Drive\Rank.lua
+Drive\Glow.lua
+Drive\Book.lua
+Drive\Mail.lua
+Drive\Trust.lua
+Drive\ScrollHop.lua
+Drive\Commands.lua
+Eats\Core.lua
+Eats\Switch.lua
+Eats\Probe.lua
+Eats\Items.lua
+Eats\Net.lua
+Eats\Mage.lua
+Eats\Order.lua
+Eats\Handover.lua
+Eats\Track.lua
+Eats\Titles.lua
+Eats\Advert.lua
+
+# UI
+UI\Kit.lua
+UI\Toasts.lua
+UI\Secure.lua
+UI\Map.lua
+UI\Window.lua
+UI\Progress.lua
+UI\Call.lua
+UI\Want.lua
+UI\Ride.lua
+UI\Food.lua
+UI\Drive.lua
+UI\Strip.lua
+UI\Trips.lua
+UI\Help.lua
+UI\Settings.lua
+UI\Options.lua
+UI\Moments.lua
+UI\Demo.lua

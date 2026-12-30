@@ -1,0 +1,5 @@
+tests/out/
+*.zip
+__pycache__/
+docs/notes/
+dist/
