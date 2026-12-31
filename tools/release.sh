@@ -13,7 +13,7 @@ for d, _, fs in os.walk('Hailstone'):
         data = open(path, 'rb').read()
         if f == 'Hailstone.toc':
             lines = data.splitlines(True)
-            data = b''.join(l for l in lines if l.strip() != b'UI\\Demo.lua')
+            data = b''.join(l for l in lines if l.strip() not in (b'#@do-not-package@', b'UI\\Demo.lua', b'#@end-do-not-package@'))
             assert len(data) < sum(map(len, lines))
         z.writestr(zipfile.ZipInfo.from_file(path, path.replace(os.sep, '/')), data, zipfile.ZIP_DEFLATED)
 for f in ('LICENSE', 'NOTICE', 'NOTICE-WUBER', 'CHANGELOG.md'): z.write(f, 'Hailstone/' + f)

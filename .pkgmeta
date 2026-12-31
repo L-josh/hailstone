@@ -1,0 +1,18 @@
+package-as: Hailstone
+enable-nolib-creation: no
+
+# The addon sits in Hailstone/ next to its tests and tools: only that folder is packaged.
+move-folders:
+  Hailstone/Hailstone: Hailstone
+
+ignore:
+  - docs
+  - tests
+  - tools
+  - README.md
+  - UPSTREAM-COMMIT
+  - Hailstone/UI/Demo.lua
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

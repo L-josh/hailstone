@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Hailstone
 ## Notes: Book summons, portals and food.
 ## Author: Hailstone contributors, based on Wuber by Anita Lift
@@ -146,4 +146,6 @@ UI\Help.lua
 UI\Settings.lua
 UI\Options.lua
 UI\Moments.lua
+#@do-not-package@
 UI\Demo.lua
+#@end-do-not-package@
