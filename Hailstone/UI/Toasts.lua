@@ -173,6 +173,12 @@ function UI.Toast(text, kind, onClick, sticky, buttons)
 	if UIErrorsFrame and UIErrorsFrame.AddMessage then UIErrorsFrame:AddMessage(text, c[1], c[2], c[3]) else W.Print(text) end
 end
 
+-- the mouse is on a card
+function UI.OverCard()
+	for _, box in pairs(boxes) do if box:IsShown() and box:IsMouseOver() == true then return true end end
+	return false
+end
+
 function UI.ToastShowing()
 	for _, box in pairs(boxes) do if box:IsShown() then return true end end
 	return false

@@ -6693,6 +6693,10 @@ function World:addClient(name, opts)
 	env.IsAltKeyDown = function() return client.mods.alt == true end
 	env.IsModifierKeyDown = function() return client.mods.shift or client.mods.ctrl or client.mods.alt or false end
 	env.IsMouseButtonDown = function() return false end
+	env.GetCurrentKeyBoardFocus = function()
+		local e = client.focusedEdit
+		return e and S[e] and S[e].focus and e or nil
+	end
 	-- the frames under the cursor, top first (the game's table); a test that only named the frame (client.mouseOver) gets that one
 	env.GetMouseFoci = function()
 		local at = client.mouseAt

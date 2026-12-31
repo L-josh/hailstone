@@ -69,6 +69,7 @@ local function columns()
 				UI.PlaceMinimap()
 			end),
 			tick("names", L["Hide player names"], own("streamHide", false)),
+			tick("fade", L["Fade when mouse leaves"], own("fadeWindow", true)),
 			choice("size", L["Window size"], function() return W.Num(W.db.windowSize) or 100 end, function(v)
 				W.db.windowSize = v
 				UI.FitWindow()

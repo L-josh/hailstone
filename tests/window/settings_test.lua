@@ -7,7 +7,7 @@ local press, sees, mustSee, soon, never = P.press, P.sees, P.mustSee, P.soon, P.
 local function test(name, fn) P.story("settings: " .. name, fn) end
 local NYX, KAE, BOB, CAM, INA, JOSS, MIRA, ZED = "Nyx Hollow", "Kaelin Reed", "Bob Helper", "Cam Helper", "Ina Clicks", "Joss Clicks", "Mira Sol", "Zed Watcher"
 local CREW = { BOB, CAM }
-local TICKS = { "join", "leave", "thank", "chat", "accept", "reply", "want", "remind", "remove", "pause", "strip", "popups", "sound", "minimap", "names" }
+local TICKS = { "join", "leave", "thank", "chat", "accept", "reply", "want", "remind", "remove", "pause", "strip", "popups", "sound", "minimap", "names", "fade" }
 
 local function win(c) return c.W.UIMod("UI.Window") end
 local function openPage(c)

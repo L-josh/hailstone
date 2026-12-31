@@ -38,7 +38,7 @@ if rider then
 	lock("Osric Vane", "Booty Bay", 4000)
 	lock("Tilda Grimsby", "Gadgetzan", 7500)
 	lock("Morra Blackreed", "Blackrock Mountain", 6000)
-	if scene == "ride" or scene == "ride_hover" or scene == "book" then
+	if scene == "ride" or scene == "ride_hover" or scene == "ride_faded" or scene == "book" then
 		lock("Ashe Winterfell", "Everlook", 12000)
 		lock("Dorn Halloway", "Everlook", 10000)
 		lock("Sable Quill", "Gadgetzan", 9000)
@@ -47,7 +47,7 @@ if rider then
 	end
 end
 local mages = {}
-if scene == "food" or scene == "mages" or scene == "ride" or scene == "ride_hover" then
+if scene == "food" or scene == "mages" or scene == "ride" or scene == "ride_hover" or scene == "ride_faded" then
 	for i, n in ipairs({ "Mira Sol", "Pim Cogwhistle", "Selwyn Frost" }) do
 		local m = add(n, { spot = i == 2 and "Undercity" or "Orgrimmar", class = "MAGE", spells = { 11417, 11418, 11420 } })
 		m:setBag(8079, 80) m:setBag(8076, 80) m:setBag(17032, 5)
@@ -127,6 +127,7 @@ end
 if scene == "lock_open" then me.W.Drive.SetOpt("sell", true) print("open", me.W.Driver.SetOnline(true)) end
 w:advance(3)
 if scene == "ride_hover" then w:advance(15) me:hoverOn(me:findText("^Everlook$")[1]) w:advance(0.5) end
+if scene == "ride_faded" then w:advance(15) me:hoverOn(me:findText("^Everlook$")[1]) w:advance(1) me:moveMouse(5, 5) w:advance(2) end
 if scene == "ask" then UI.Hide() me.W.Fire("DRIVE_OFFER", "Nyx Hollow", "") w:advance(1) end
 if scene == "strip" then UI.Hide() w:advance(2) end
 if scene == "card_job" then

@@ -376,15 +376,19 @@ end
 -- What waits for a yes: riders, orders and clickers' work. Each is asked once.
 ---------------------------------------------------------------------------
 
-local asked = {}
+local asked = {} -- [who] = when a card came, or false: seen in the window
 local function ask()
 	local me, now = UI.DriveView() and UI.Queue() or {}, {}
 	for _, e in ipairs(me) do if e.yes then now[e.key .. (e.order and e.order.id or "")] = true end end
 	for id in pairs(asked) do if not now[id] then asked[id] = nil end end
-	if UI.IsShown() and UI.state.tab == "Drive" then return end
+	local inWindow = UI.IsShown() and UI.state.tab == "Drive"
+	if inWindow and UI.Looking() then
+		for id in pairs(now) do if asked[id] == nil then asked[id] = false end end
+		return
+	end
 	for _, e in ipairs(me) do
 		local id = e.yes and e.key .. (e.order and e.order.id or "")
-		if id and not asked[id] then
+		if id and not asked[id] and not (inWindow and asked[id] == false) then
 			asked[id] = W.Now()
 			W.Sound("ping")
 			UI.Card({ id = id, class = e.class, icon = e.order and K.ItemIcon(8079, "Interface\\Icons\\INV_Drink_18") or nil, title = W.ShowName(e.name, "rider", "as"), titleClass = e.class or "PRIEST",

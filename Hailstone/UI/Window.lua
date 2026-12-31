@@ -1,6 +1,6 @@
 -- Module: UI.Window
 -- Purpose: The window: frame, tabs, which screen is up, and when it is drawn again.
--- API: UI.Screen(name, screen), UI.Show, UI.Hide, UI.Toggle, UI.IsShown, UI.SelectTab, UI.ShowDrive, UI.Refresh
+-- API: UI.Screen(name, screen), UI.Show, UI.Hide, UI.Toggle, UI.IsShown, UI.Looking, UI.SelectTab, UI.ShowDrive, UI.Refresh
 -- A screen: { build(side), refresh(), show(), hide(), wide = true (no map) }
 
 local _, W = ...
@@ -14,6 +14,35 @@ local win, mapBox, sideBox, wideBox, dirty
 
 function UI.Screen(name, s) screens[name] = s end
 function UI.IsShown() return win ~= nil and win:IsShown() == true end
+
+-- The mouse leaves the window: it fades, to see the game behind it. The mouse comes back, or something is typed in it: it is solid.
+-- One just opened stays solid until the mouse has been on it, or the player walks off.
+local AWAY, LINGER = 0.2, 0.3 -- how much of it is left; seconds before it goes
+local fade = { now = 1, goal = 1, away = 0 }
+local function typing()
+	local f = type(GetCurrentKeyBoardFocus) == "function" and K.call(GetCurrentKeyBoardFocus) or nil
+	while f and f ~= win do f = f:GetParent() end
+	return f ~= nil
+end
+local function solid()
+	fade.now, fade.goal, fade.away, fade.been = 1, 1, 0, nil
+	win:SetAlpha(1)
+end
+local function fading(dt)
+	if win:IsMouseOver() == true then
+		if not UI.OverCard() then fade.goal, fade.away, fade.been = 1, 0, true end -- (a card over the window: the window stays as it is)
+	elseif not fade.been or W.db.fadeWindow == false or typing() then
+		fade.goal, fade.away = 1, 0
+	elseif fade.goal == 1 then
+		fade.away = fade.away + dt
+		if fade.away >= LINGER then fade.goal = AWAY end
+	end
+	if fade.now == fade.goal then return end
+	if fade.goal == 1 then fade.now = math.min(1, fade.now + dt * 6) else fade.now = math.max(AWAY, fade.now - dt * 3) end
+	win:SetAlpha(fade.now)
+end
+-- open and not faded: what is in it is seen, and needs no card
+function UI.Looking() return UI.IsShown() and fade.goal == 1 end
 
 local function savePlace()
 	win:StopMovingOrSizing()
@@ -173,6 +202,7 @@ local function build()
 	end
 
 	win:SetScript("OnShow", function()
+		solid()
 		W.Sound("open")
 		UI.SelectTab(UI.state.tab)
 		W.Fire("FOLD", false)
@@ -189,6 +219,7 @@ local function build()
 	end)
 	local wait = 0
 	win:SetScript("OnUpdate", function(_, dt)
+		fading(dt)
 		wait = wait + dt
 		if dirty or wait >= 1 then
 			wait = 0
@@ -276,4 +307,5 @@ end
 for _, ev in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE", "TRADE_SHOW", "TRADE_CLOSED", "CONFIRM_SUMMON", "BAG_UPDATE_DELAYED" }) do
 	W.On(ev, function() UI.Refresh() end)
 end
+W.On("PLAYER_STARTED_MOVING", function() fade.been = true end)
 W.On("UI_SCALE_CHANGED", function() if win then fit() end end)

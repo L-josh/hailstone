@@ -326,13 +326,13 @@ end
 local function answered(what)
 	local s = call.State()
 	W.Sound("found")
-	if UI.IsShown() and UI.state.tab == "Ride" then return end
+	if UI.Looking() and UI.state.tab == "Ride" then return end
 	for _, r in ipairs(call.List()) do
 		local now = r.yes and "yes" or r.said and not r.no and "said" .. (r.ask or "")
 		if now and r.told ~= now then
 			r.told = now
 			UI.Card({ id = (r.yes and "yes" or "said") .. r.key, class = "WARLOCK", title = W.ShowName(r.name, "player", "as"), titleClass = "WARLOCK", sub = r.yes and L["Will summon"] or answer(r),
-				alive = function() return call.State() == s and not call.Warlock() and not r.no and not r.invitedAt and (r.yes or r.said) and not (UI.IsShown() and UI.state.tab == "Ride") and true or false end, buttons = {
+				alive = function() return call.State() == s and not call.Warlock() and not r.no and not r.invitedAt and (r.yes or r.said) and not (UI.Looking() and UI.state.tab == "Ride") and true or false end, buttons = {
 				{ inviteWord(), function() invite(r) end }, { L["Not now"] } } })
 		end
 	end
@@ -345,8 +345,8 @@ W.Listen("CALL", function(what)
 		UI.Toast(W.LC("ritual", "Click the portal"))
 	elseif what == "over" and s then
 		W.Sound("alert")
-		if UI.IsShown() and UI.state.tab == "Ride" then return end
-		UI.Card({ id = "nocall", title = W.PlaceLabel(s.place), sub = L["No Warlock came"], alive = function() return call.State() == s and s.over == true and not (UI.IsShown() and UI.state.tab == "Ride") end,
+		if UI.Looking() and UI.state.tab == "Ride" then return end
+		UI.Card({ id = "nocall", title = W.PlaceLabel(s.place), sub = L["No Warlock came"], alive = function() return call.State() == s and s.over == true and not (UI.Looking() and UI.state.tab == "Ride") end,
 			buttons = { { L["Call again"], call.Again }, { L["Close"], call.Stop } } })
 	end
 end)

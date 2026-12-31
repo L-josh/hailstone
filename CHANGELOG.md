@@ -17,6 +17,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - Find a Mage: the game's own player search lists Mages without the addon; one click whispers one.
 - Every whisper starts with [Hailstone].
 - A settings page in the window, behind the cog.
+- The window fades when the mouse leaves it, so you see where you walk. A setting turns that off.
 - A Warlock's clickers are filled in from the group by themselves.
 - Once you book, the window makes way for a small bar with the status and Cancel. Closing the window never cancels.
 - When the summon comes, the bar's button is Accept, and the bar moves out from under the game's own box.
