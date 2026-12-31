@@ -56,11 +56,13 @@ function UI.Offers(text, kinds)
 		o.tie = rank(o.key)
 		if fits(o) and (not kinds or kinds[o.kind]) then out[#out + 1] = o end
 	end
-	for _, d in ipairs(W.DriversSorted()) do
+	local function warlock(d, past)
 		if d.key ~= me and W.Str(d.dest) and d.dest ~= "" and not W.AlreadyAt(d.dest, d) then
-			add({ kind = "summon", id = d.key .. ">" .. d.dest, key = d.key, name = d.name, place = d.dest, price = d.price, state = d.state, trips = W.Int(d.trips), wait = d.wait == true })
+			add({ kind = "summon", id = d.key .. ">" .. d.dest, key = d.key, name = d.name, place = d.dest, price = d.price, state = d.state, trips = W.Int(d.trips), wait = d.wait == true, past = past })
 		end
 	end
+	for _, d in ipairs(W.DriversSorted()) do warlock(d) end
+	for _, d in ipairs(UI.IsShown() and W.Recalled and W.Recalled() or {}) do warlock(d, true) end -- (known from before, being asked)
 	for _, o in ipairs(W.Ports.List()) do
 		o.id = o.key .. ">" .. o.place
 		if not W.SamePlace((W.DestHere()), o.place) then add(o) end
@@ -144,7 +146,7 @@ local function standing(b)
 	if e and e.rose and GetTime() - e.rose < ROSE then return nil, "price" end
 	if W.BookPause(o.key) > 0 then return nil, "soon" end
 	if o.kind == "summon" then
-		local d = W.drivers[o.key]
+		local d = W.drivers[o.key] or W.Relist and W.Relist(o.key)
 		if not d then return nil, "gone" end
 		if d.dest ~= o.place or (tonumber(d.price) or 0) > o.price then return nil, "price" end
 	elseif o.kind == "portal" then
@@ -487,6 +489,12 @@ UI.Screen("Ride", {
 	hide = function()
 		at = nil
 		hover()
+	end,
+	fresh = function()
+		search:SetText("")
+		search:ClearFocus()
+		list.top, people.top = 0, 0
+		if UI.CallOpen() then UI.OpenCall(nil) end
 	end,
 })
 

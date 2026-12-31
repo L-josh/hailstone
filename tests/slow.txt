@@ -63,6 +63,7 @@ net/grouproute_test
 net/horde_walk_265_test
 net/hotfix_beacon_first_test
 net/hotfix_tell_askers_test
+net/keep_past_test
 net/lists_2923_test
 net/may_leave_again_test
 net/network_cells_266_test

@@ -382,7 +382,7 @@ local function ask()
 	for _, e in ipairs(me) do if e.yes then now[e.key .. (e.order and e.order.id or "")] = true end end
 	for id in pairs(asked) do if not now[id] then asked[id] = nil end end
 	local inWindow = UI.IsShown() and UI.state.tab == "Drive"
-	if inWindow and UI.Looking() then
+	if inWindow and UI.InView() then
 		for id in pairs(now) do if asked[id] == nil then asked[id] = false end end
 		return
 	end

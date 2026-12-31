@@ -4,9 +4,12 @@
 --   the window in the last week asks once after a login (W.AskOnce): one short line, answered by two Warlocks with the whole list.
 --   Nobody else sends anything. A /reload keeps the list: each Warlock's last own word is saved at logout and heard
 --   again after it, as old as it was, so it leaves the list when it would have.
+--   Most Warlocks speak on a channel this client is not in: whom only a whisper told of lapses after eleven minutes though still
+--   there. They are remembered, and the window shows them the moment it opens, beside W.drivers and never in it: its questions go
+--   out as always, and whom no answer brings back within K.PROVE s is gone. Only a booking puts one into W.drivers (W.Relist).
 --   W.Looking: whether Warlocks are still coming in, for the sign in the window.
--- API: W.Looking, W.AskOnce
--- Internals: K, save, restore
+-- API: W.Looking, W.AskOnce, W.Recall, W.Recalled, W.Relist
+-- Internals: K, save, restore, lapsed, forget
 -- Uses: Net.Base, Net.Beacons (heardBeacon, noteOnline), Net.ChannelScale (lives: keptAt)
 -- Events: listens On PLAYER_LOGOUT; W.OnLogin
 -- Test: tests/net/keep_test.lua
@@ -28,6 +31,8 @@ local K = {
 	USED = 7 * 86400, -- s: who opened the window this lately asks after a login
 	ASK = 30,       -- s after coming into the channel in which that question may go
 	ANSWERED = 10,  -- s after it in which the answers are in
+	PAST = 1800,    -- s since their last word in which a lapsed one is shown again
+	PROVE = 30,     -- ... for so many s after the window opened
 }
 Mod.K = K
 
@@ -65,6 +70,58 @@ function W.Looking()
 	local most = not warm and K.LOOK or next(W.drivers) == nil and K.EMPTY or 0
 	done = t - at >= most
 	return not done
+end
+
+---------------------------------------------------------------------------
+-- Lapsed with the window shut
+---------------------------------------------------------------------------
+
+local past = {}   -- [key] = { d = their row, at = their last word }
+local opened      -- when the window opened, until K.PROVE s after it
+function Mod.forget(key) past[key] = nil end
+
+-- Net.Rings: this row lapses now (nobody said goodbye, no whisper bounced).
+function Mod.lapsed(key, d)
+	local at = num(d.keptAt == d.heard and d.saidAt or d.heard)
+	if d.told or not at or W.UI and W.UI.IsShown and W.UI.IsShown() then return end -- (hearsay; or asked, and no answer)
+	if d.via == "CHANNEL" and now() - at >= K.LIFE then return end -- (I am where they speak, and they no longer do; sooner: I left there)
+	past[key] = { d = d, at = at }
+end
+
+local function holds(key, e, t)
+	return t - e.at <= K.PAST and (BaseMod.fb.bounceAt[key] or -1e9) < e.at
+end
+
+-- The window opens.
+function W.Recall()
+	local t = now()
+	for key, e in pairs(past) do if W.drivers[key] or not holds(key, e, t) then past[key] = nil end end
+	opened = next(past) ~= nil and t or nil
+end
+
+-- Those to show beside W.drivers now.
+function W.Recalled()
+	local out, t = {}, now()
+	if not opened then return out end
+	if t - opened >= K.PROVE then
+		past, opened = {}, nil
+		return out
+	end
+	for key, e in pairs(past) do
+		if not W.drivers[key] and not W.IsHidden(key) and holds(key, e, t) then out[#out + 1] = e.d end
+	end
+	return out
+end
+
+-- One of them is booked: a row like any other, for as long as an answer takes.
+function W.Relist(key)
+	local t, e = now(), past[key]
+	if not opened or not e or W.drivers[key] or not holds(key, e, t) then return W.drivers[key] end
+	local d = e.d
+	d.saidAt, d.heard = e.at, t - K.LIFE + K.PROVE
+	d.keptAt = d.heard
+	W.drivers[key] = d
+	return d
 end
 
 ---------------------------------------------------------------------------

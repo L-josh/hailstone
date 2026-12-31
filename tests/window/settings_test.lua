@@ -404,7 +404,7 @@ test("Window size: the window stays on the screen, small and wide screens, also 
 	end
 end)
 
-test("the cog from each tab and back; closed on the page, the next opening is on a tab", function(w)
+test("the cog from each tab and back; closed on the page, the next opening is on Travel", function(w)
 	local c = P.join(w, NYX, "WARLOCK", "Ratchet")
 	w:advance(20)
 	for tab, name in pairs({ Travel = "Ride", Mages = "Food", Earn = "Drive", Trips = "Trips" }) do
@@ -422,12 +422,12 @@ test("the cog from each tab and back; closed on the page, the next opening is on
 		c:slash("/hail")
 		w:advance(1)
 		never(c, "^Window size$")
-		eq(c.W.UI.state.tab, name, "opened again on " .. tab)
+		eq(c.W.UI.state.tab, "Ride", "opened again, fresh")
 		c:slash("/hail options")
 		w:advance(1)
 		mustSee(c, "^Window size$")
 		press(c, win(c).cog)
-		eq(c.W.UI.state.tab, name, "/hail options and back")
+		eq(c.W.UI.state.tab, "Ride", "/hail options and back")
 	end
 end)
 

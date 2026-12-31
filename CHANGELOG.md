@@ -4,6 +4,8 @@
 
 - The window fades when the mouse leaves it, so you see where you walk. A setting turns that off.
 - Pop-ups come up while the window is faded.
+- The window opens fresh every time: on Travel, or on what you have running, with no search left over.
+- Warlocks your game lost track of are in the list the moment you open it, and are checked while you look.
 
 ## 1.0.0 (2026-12-31)
 

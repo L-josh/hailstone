@@ -1,7 +1,7 @@
 -- Module: UI.Window
 -- Purpose: The window: frame, tabs, which screen is up, and when it is drawn again.
--- API: UI.Screen(name, screen), UI.Show, UI.Hide, UI.Toggle, UI.IsShown, UI.Looking, UI.SelectTab, UI.ShowDrive, UI.Refresh
--- A screen: { build(side), refresh(), show(), hide(), wide = true (no map) }
+-- API: UI.Screen(name, screen), UI.Show, UI.Hide, UI.Toggle, UI.IsShown, UI.InView, UI.SelectTab, UI.ShowDrive, UI.Refresh
+-- A screen: { build(side), refresh(), show(), hide(), fresh() (the window closed: nothing is kept for the next time), wide = true (no map) }
 
 local _, W = ...
 local Mod = W.Module("UI.Window", { "UI.Kit", "UI.Map" })
@@ -42,7 +42,7 @@ local function fading(dt)
 	win:SetAlpha(fade.now)
 end
 -- open and not faded: what is in it is seen, and needs no card
-function UI.Looking() return UI.IsShown() and fade.goal == 1 end
+function UI.InView() return UI.IsShown() and fade.goal == 1 end
 
 local function savePlace()
 	win:StopMovingOrSizing()
@@ -203,6 +203,7 @@ local function build()
 
 	win:SetScript("OnShow", function()
 		solid()
+		if W.Recall then W.Recall() end -- (before the list is drawn)
 		W.Sound("open")
 		UI.SelectTab(UI.state.tab)
 		W.Fire("FOLD", false)
@@ -212,7 +213,7 @@ local function build()
 		W.Sound("close")
 		local s = screens[UI.state.tab]
 		if s and s.hide then W.Safe("hide", s.hide) end
-		if UI.state.tab == "Options" then UI.state.tab = Mod.before or "Ride" end -- (the next /hail starts on a tab)
+		for _, one in pairs(screens) do if one.fresh and one.frame then W.Safe("fresh", one.fresh) end end
 		W.Fire("FOLD", true)
 		UI.PlaceCards()
 		UI.Strip()
@@ -270,20 +271,20 @@ function UI.Refresh(now)
 	if now then draw() else dirty = true end
 end
 
--- Closed with something of mine running: it opens on that.
+-- It opens on what of mine is running, else on Travel.
 local function running()
-	if UI.DriveView() then return nil end
+	if UI.DriveView() or W.Jobs.On() then return "Drive" end
 	local j = UI.Journey()
-	return j and (j.kind == "portal" and "Food" or "Ride") or UI.FoodJourney() and "Food" or nil
+	return j and (j.kind == "portal" and "Food" or "Ride") or UI.FoodJourney() and "Food" or "Ride"
 end
 
 function UI.Open(tab)
 	build()
 	fit()
-	if tab == "Options" and UI.state.tab ~= tab then Mod.before = UI.state.tab end
 	if win:IsShown() then UI.SelectTab(tab or UI.state.tab) else
 		tab = tab or running()
-		if tab then UI.state.tab = tab end
+		if tab == "Options" then Mod.before = running() end
+		UI.state.tab = tab
 		win:Show()
 	end
 	UI.Strip()

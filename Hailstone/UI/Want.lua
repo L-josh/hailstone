@@ -99,11 +99,11 @@ local place -- of the request that is open: the engine only says why it ended
 local told = {} -- [Warlock's key] = when a card came for them
 local OFFER_AGAIN = 600
 -- the rider looks at that place now: whoever is there is on the page
-local function looking() return UI.Looking() and UI.state.tab == "Ride" and W.UIMod("UI.Ride").At() == place end
+local function looking() return UI.InView() and UI.state.tab == "Ride" and W.UIMod("UI.Ride").At() == place end
 local function found()
 	if not place or UI.Journey() then return end
 	for _, o in ipairs(UI.Offers(nil, { summon = true })) do
-		if W.SamePlace(o.place, place) and (o.state == "open" or o.state == "busy") and not (told[o.key] and W.Now() - told[o.key] < OFFER_AGAIN) then
+		if W.SamePlace(o.place, place) and (o.state == "open" or o.state == "busy") and not o.past and not (told[o.key] and W.Now() - told[o.key] < OFFER_AGAIN) then
 			told[o.key] = W.Now()
 			W.Sound("found")
 			if looking() then return UI.Refresh() end

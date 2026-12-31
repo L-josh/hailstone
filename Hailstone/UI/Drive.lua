@@ -1097,6 +1097,7 @@ UI.Screen("Drive", {
 		end
 	end,
 	hide = function() W.After(0, dock) end,
+	fresh = function() clicker = W.Jobs.On() == true end,
 })
 
 ---------------------------------------------------------------------------

@@ -326,7 +326,7 @@ UI.Screen("Food", {
 	show = function()
 		tie = {}
 		local t = not toCity and W.Ports.Active() and W.Ports.Trip()
-		if t then mode, open, toCity = 1, nil, t.place end -- (the page a Cancel leads back to)
+		if t then mode, open, toCity = 1, nil, t.place elseif UI.FoodJourney() then mode, open = 2, nil end -- (the page a Cancel leads back to)
 		W.Ports.Ask()
 		if W.Eats and W.Eats.AskMages then W.Eats.AskMages() end
 	end,
@@ -334,6 +334,7 @@ UI.Screen("Food", {
 		toCity = nil
 		UI.HoverOffer()
 	end,
+	fresh = function() mode, open, ports.top, list.top = 1, nil, 0, 0 end,
 	refresh = function()
 		local trip = UI.Journey()
 		local j = trip and trip.kind == "portal" and trip or UI.FoodJourney()
