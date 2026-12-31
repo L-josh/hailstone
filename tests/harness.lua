@@ -6856,7 +6856,7 @@ function World:addClient(name, opts)
 			return n == "OpenMap" and env.OpenMapAPI ~= nil, true
 		end,
 		GetAddOnMetadata = function(n, field)
-			if field == "Version" then return H.OURS[n] and "1.0.0" or "1.4.0" end
+			if field == "Version" then return H.OURS[n] and "1.0.1" or "1.4.0" end
 			-- a test install's one toc line (tools/test-build.py); client.testBuild = true marks this window
 			if field == "X-Hailstone-Test-Build" and n == "Hailstone" and client.testBuild == true then return "1" end
 		end,

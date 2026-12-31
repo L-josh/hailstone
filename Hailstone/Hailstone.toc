@@ -3,7 +3,7 @@
 ## Notes: Book summons, portals and food.
 ## Author: Hailstone contributors, based on Wuber by Anita Lift
 ## X-License: GPL-3.0-only
-## Version: 1.0.0
+## Version: 1.0.1
 ## SavedVariables: HailstoneDB
 ## OptionalDeps: OpenMap
 ## Category: Transportation
