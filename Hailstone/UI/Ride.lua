@@ -94,25 +94,6 @@ end
 
 -- Every other place, by name (or as typed), without a Warlock now: { id, place, n = 0, idle = true }; typed, also a whole zone, its towns and the one I am at (here)
 local everywhere
-local function zoneMap(p) return p.mapID or p.at and p.at[1] end
-local function typed(text)
-	local found, seen = W.SearchPlaces(text, 40), {}
-	for _, p in ipairs(found) do seen[p] = true end
-	if #text < 3 then return found end
-	local out = {}
-	for _, p in ipairs(found) do
-		out[#out + 1] = p
-		if p.kind == "zone" and p.mapID then
-			for _, t in ipairs(W.PLACES) do
-				if not seen[t] and zoneMap(t) == p.mapID and W.PlaceUsable(t) then
-					seen[t] = true
-					out[#out + 1] = t
-				end
-			end
-		end
-	end
-	return out
-end
 local function others(text, places)
 	local out, have, here = {}, {}, (W.DestHere())
 	for _, p in ipairs(places) do have[p.place] = true end
@@ -122,7 +103,7 @@ local function others(text, places)
 		table.sort(everywhere, function(a, b) return tostring(W.PlaceLabel(a.name)) < tostring(W.PlaceLabel(b.name)) end)
 	end
 	local mine, map = UI.Wanting(), text ~= "" and W.MyPosition() or nil
-	for _, p in ipairs(text ~= "" and typed(text) or everywhere) do
+	for _, p in ipairs(text ~= "" and W.SearchPlaces(text, 40) or everywhere) do
 		local at = W.SamePlace(here, p.name) or p.kind == "zone" and p.mapID ~= nil and p.mapID == map
 		if have[p.name] then -- (its Warlocks are in the list)
 		elseif at then

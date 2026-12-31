@@ -457,9 +457,22 @@ function W.FindPlace(text)
 	return nil
 end
 
+-- (Hailstone) Without spaces and marks, for comparing: "winter spring" is Winterspring, "zul farrak" is Zul'Farrak.
+local function joined(s) return (s:gsub("[ '%-]+", "")) end
+-- Whether name, from one of its words on, begins with what was typed (joined).
+local function begins(name, typed)
+	local from = 1
+	while from do
+		if joined(name:sub(from)):sub(1, #typed) == typed then return true end
+		local _, gap = name:find("[ '%-]+", from)
+		from = gap and gap < #name and gap + 1 or nil
+	end
+	return false
+end
 local ZONE_SHORT = { stv = "stranglethorn", wpl = "western plaguelands", epl = "eastern plaguelands" }
 -- Places for a search box: the exact match first, then names that start with the text,
--- then names that contain it. At most `max` (default 8). Empty text: an empty list.
+-- then names that contain it, then the same without spaces, the places in a zone that was found, and, with nothing found,
+-- a name that is a small typo away. At most `max` (default 8). Empty text: an empty list.
 -- (2.7.0) Only places for side (default: this character's faction; W.PlaceUsable): never another faction's own town.
 function W.SearchPlaces(text, max, side)
 	max = num(max) or 8
@@ -482,7 +495,24 @@ function W.SearchPlaces(text, max, side)
 			if pass == 1 and at == 1 or pass == 2 and at then add(e[2]) end
 		end
 	end
-	if n == "" then return out end
+	local bare = joined(typed)
+	for _, e in ipairs(#bare >= 3 and names or {}) do if begins(e[1], bare) then add(e[2]) end end
+	-- a zone brings the places in it
+	local function inside()
+		for i = 1, #out do
+			local z = out[i]
+			if z.kind == "zone" and (z == whole or #bare >= 3) then
+				for _, p in ipairs(W.PLACES) do
+					local map = p.mapID or p.at and p.at[1]
+					if p.zone == z.name or z.mapID and map == z.mapID then add(p) end
+				end
+			end
+		end
+	end
+	if n == "" then
+		inside()
+		return out
+	end
 	for pass = 1, 2 do
 		for _, p in ipairs(W.PLACES) do
 			local names = { W.NormPlace(p.name) }
@@ -496,6 +526,15 @@ function W.SearchPlaces(text, max, side)
 			end
 		end
 	end
+	local close = joined(n)
+	local function spelled(p, fits)
+		if fits(W.NormPlace(p.name)) then return true end
+		for _, a in ipairs(p.names) do if fits(a) then return true end end
+	end
+	if #close >= 3 then
+		for _, p in ipairs(W.PLACES) do if not seen[p] and spelled(p, function(a) return begins(a, close) end) then add(p) end end
+	end
+	inside()
 	-- the places of a zone, by the zone's name in the game's own language
 	n = ZONE_SHORT[n] or n
 	if #n >= 4 and type(C_Map) == "table" and type(C_Map.GetMapInfo) == "function" then
@@ -506,6 +545,21 @@ function W.SearchPlaces(text, max, side)
 				if zone and zone:find(n, 1, true) == 1 then add(p) end
 			end
 		end
+	end
+	local most = W.TyposAllowed(#close)
+	if #out == 0 and most > 0 then
+		local best, hits = most, {}
+		for _, p in ipairs(W.PLACES) do
+			if W.PlaceUsable(p, side) then
+				spelled(p, function(a)
+					local far = W.EditDistance(close, joined(a), best)
+					if far < best then best, hits = far, {} end
+					if far <= best then hits[#hits + 1] = p end
+				end)
+			end
+		end
+		for _, p in ipairs(hits) do add(p) end
+		inside()
 	end
 	return out
 end

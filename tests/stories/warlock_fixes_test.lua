@@ -76,6 +76,52 @@ story("searching a zone's name lists its places", function(w)
 	ok(found["Booty Bay"], "Booty Bay in Stranglethorn")
 end)
 
+-- what the list on the Summon tab holds for these words
+local function listed(r, text)
+	local M = r.W.UIMod("UI.Ride")
+	M.search:SetText(text)
+	r.world:advance(0.5)
+	local out = {}
+	for _, i in ipairs(M.list.items) do out[i.place] = i end
+	return out, #M.list.items
+end
+
+story("a zone typed with a space, in short, or with a slip brings its town and the Warlock there", function(w)
+	local d = P.hirer(w, NYX, "Everlook", 5000, 1000)
+	local r = P.join(w, KAE, "WARRIOR", "Ratchet")
+	w:advance(20)
+	r.W.UI.Open("Ride")
+	w:advance(5)
+	for _, t in ipairs({ "winterspring", "Winter Spring", "winter s", "winter-spring", "wintersprings", "wintrespring", "ws", "ever look", "evrelook" }) do
+		local got = listed(r, t)
+		ok(got.Everlook and got.Everlook.n == 1, "Everlook and its Warlock for " .. t)
+	end
+	for t, name in pairs({ ["durotar"] = "Orgrimmar", ["tirisfal"] = "Undercity", ["mul gore"] = "Thunder Bluff", ["grom gol"] = "Grom'gol", ["zul farrak"] = "Zul'Farrak", ["zulfarak"] = "Zul'Farrak", ["bootybay"] = "Booty Bay", ["dust wallow"] = "Brackenwall Village" }) do
+		ok(listed(r, t)[name], name .. " for " .. t)
+	end
+	eq(select(2, listed(r, "xyzzyx")), 0, "nonsense finds nothing")
+	eq(select(2, listed(r, "everlook")), 1, "a town's own name brings only the town")
+	d.W.UI.Hide()
+end)
+
+story("every zone's name brings every place in it that is for my side", function(w)
+	local r = P.join(w, KAE, "WARRIOR", "Ratchet")
+	r.W.UI.Open("Ride")
+	w:advance(60)
+	for _, z in ipairs(r.W.PLACES) do
+		if z.kind == "zone" then
+			local got = listed(r, z.name)
+			local gap = listed(r, (z.name:gsub("^(%a%a%a%a)(%a)", "%1 %2")))
+			for _, t in ipairs(r.W.PLACES) do
+				if t.zone == z.name and r.W.PlaceUsable(t) and r.W.Bounty.Place(t.name) == t.name then
+					ok(got[t.name], t.name .. " for " .. z.name)
+					ok(gap[t.name], t.name .. " for " .. z.name .. " with a space in it")
+				end
+			end
+		end
+	end
+end)
+
 story("a Warlock alone at first login: Start says what is missing", function(w)
 	local d = P.join(w, NYX, "WARLOCK", "Ratchet")
 	w:advance(20)

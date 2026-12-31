@@ -4,7 +4,7 @@ Each story is played from start to end by made-up players in a small copy of the
 
 Run: `lua5.1 tests/run.lua --files=stories`
 
-307 stories, all passing on 2026-12-31.
+309 stories, all passing on 2026-12-31.
 
 Beside them, AI players use the addon like people who have never seen it: [PLAY.md](../tests/PLAY.md). What they find becomes a story.
 
@@ -179,6 +179,8 @@ Beside them, AI players use the addon like people who have never seen it: [PLAY.
 - A Warlock always summons to where they stand, also with a place left over from before
 - A rider who books is heard by the Warlock with the window shut
 - Searching a zone's name lists its places
+- A zone typed with a space, in short, or with a slip brings its town and the Warlock there
+- Every zone's name brings every place in it that is for my side
 - A Warlock alone at first login: Start says what is missing
 - A refusal in a fight says nothing about the next try after it
 - A new Warlock who picks Hire gets a price that leaves something
