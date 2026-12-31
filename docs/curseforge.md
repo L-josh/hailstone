@@ -24,7 +24,7 @@ Until version 3.0, Wuber put some drivers ahead of others because of who they we
 ![Warlocks at one place, cheapest first](https://raw.githubusercontent.com/L-josh/hailstone/main/docs/pictures/2-warlocks.jpg)
 
 - **Pick a place** on the map or search for it, then pick a Warlock. The price is on the button.
-- **After you book**, the window shrinks to a small bar with your status and a Cancel button. Closing the window never cancels.
+- **After you book**, the window shrinks to a small bar with your status. When the summon comes, press Accept on it. Closing the window never cancels.
 
 ![The small bar while you wait](https://raw.githubusercontent.com/L-josh/hailstone/main/docs/pictures/3-small-bar.jpg)
 
@@ -62,9 +62,10 @@ Switching? Log in once with both on. Your trips and favourites are copied, and H
 ## Good to know
 
 - `/hail` opens it. There is a minimap button too.
+- It stays in hidden chat channels while you play, so the Warlocks are there when you open it. Those count toward the game's channel limit.
 - All gold is paid by hand in the normal trade window. Hailstone can't hold gold or promise that a player keeps their word.
 - Some whispers are sent for you: your request when you book and a thank-you after you pay. If you sell summons, also replies to players asking for one in chat, and messages to your riders such as a reminder to pay. They all start with [Hailstone].
-- By default you join the Warlock's group by yourself after booking, and leave it after paying. You accept the summon yourself, in the game's own box.
+- By default you join the Warlock's group by yourself after booking, and leave it after paying. You accept the summon yourself, on the small bar or in the game's own box.
 - Joining, leaving, thank-yous, chat replies and pay reminders can each be turned off behind the cog.
 - In English, German, French, Spanish, Brazilian Portuguese, Russian, Korean, and Simplified and Traditional Chinese.
 

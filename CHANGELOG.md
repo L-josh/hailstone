@@ -13,7 +13,6 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - Trips and favourites are copied from Wuber when both are on.
 - Request a summon where no Warlock is: Warlocks in that zone get a pop-up, you get one when somebody comes.
 - Every place is on the map and in the list.
-- The list of Warlocks fills in by itself seconds after you log in, for one short question; who does not use Hailstone asks nothing.
 - The search takes a zone for its towns, with or without spaces ("winter spring"), and forgives a small typo.
 - Find a Mage: the game's own player search lists Mages without the addon; one click whispers one.
 - Every whisper starts with [Hailstone].
@@ -23,7 +22,7 @@ First version, made from Wuber 2.9.33 (commit in `UPSTREAM-COMMIT`).
 - When the summon comes, the bar's button is Accept, and the bar moves out from under the game's own box.
 - Pop-ups while the window is closed.
 - Sign up or start and the window closes. Nothing stays on the screen until there is work for you.
-- The list of Warlocks is ready when you open the window, also after a /reload. Right after a login it says "Looking for Warlocks" while they come in.
+- The list of Warlocks fills in by itself after you log in, so it is ready when you open the window. Until then it says "Looking for Warlocks".
 - Call a Warlock: a group finds one nearby to summon who is missing.
 - Summon offers heard in chat are shared between players and marked "From chat".
 - Nine languages besides English. Towns and dungeons have their local names, on screen and in the search.
