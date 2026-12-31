@@ -1,10 +1,11 @@
 -- Module: Net.Keep
 -- Purpose: The list of Warlocks is ready before the window opens. With the window shut this client stays in Wuber's channel and only
---   listens (W.LISTEN_ON, Net.ChannelSlots role): every open Warlock says their offer again every five to nine minutes, so
---   nothing is asked and nothing is sent. A /reload keeps the list: each Warlock's last own word is saved at logout and heard
+--   listens (W.LISTEN_ON, Net.ChannelSlots role): every open Warlock says their offer again every five to nine minutes. Who used
+--   the window in the last week asks once after a login (W.AskOnce): one short line, answered by two Warlocks with the whole list.
+--   Nobody else sends anything. A /reload keeps the list: each Warlock's last own word is saved at logout and heard
 --   again after it, as old as it was, so it leaves the list when it would have.
 --   W.Looking: whether Warlocks are still coming in, for the sign in the window.
--- API: W.Looking
+-- API: W.Looking, W.AskOnce
 -- Internals: K, save, restore
 -- Uses: Net.Base, Net.Beacons (heardBeacon, noteOnline), Net.ChannelScale (lives: keptAt)
 -- Events: listens On PLAYER_LOGOUT; W.OnLogin
@@ -24,6 +25,9 @@ local K = {
 	WARM = 330,     -- s of listening after which nearly everybody was heard
 	FRESH = 120,    -- s: a saved list no older than this is as good
 	EMPTY = 10,     -- s it is looked at all the same when nobody is listed
+	USED = 7 * 86400, -- s: who opened the window this lately asks after a login
+	ASK = 30,       -- s after coming into the channel in which that question may go
+	ANSWERED = 10,  -- s after it in which the answers are in
 }
 Mod.K = K
 
@@ -32,9 +36,20 @@ Mod.K = K
 ---------------------------------------------------------------------------
 
 local done, joined, at, off, fresh = false, nil, nil, nil, false
+local used = false
+
+-- Net.ChannelSlots, with the window shut: may the one question of this login go now?
+function W.AskOnce()
+	local since, asked = BaseMod.fb.joinedAt, W.Mod("Net.ChannelSlots").askedAt
+	if asked and now() - asked > K.ANSWERED or not since or now() - since > K.ASK or W.RideActive() then return false end
+	local db = W.db or {}
+	local last = math.max(num(db.hailAt) or 0, num(type(db.totals) == "table" and db.totals.lastAt) or 0)
+	return time() - last < K.USED
+end
 
 -- The window asks while it is open. One look a session: later the list is up to date.
 function W.Looking()
+	if W.db and not used then W.db.hailAt, used = time(), true end
 	if done then return false end
 	if W.RideActive() then done = true return false end -- (on a ride: found)
 	if fresh and next(W.drivers) ~= nil then done = true return false end
@@ -45,7 +60,9 @@ function W.Looking()
 		return not done
 	end
 	if joined ~= since then joined, at = since, t end
-	local most = at - since < K.WARM and K.LOOK or next(W.drivers) == nil and K.EMPTY or 0
+	local asked = W.Mod("Net.ChannelSlots").askedAt
+	local warm = at - since >= K.WARM or asked and asked < at and t - asked >= K.ANSWERED and next(W.drivers) ~= nil
+	local most = not warm and K.LOOK or next(W.drivers) == nil and K.EMPTY or 0
 	done = t - at >= most
 	return not done
 end

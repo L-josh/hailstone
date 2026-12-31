@@ -1738,15 +1738,20 @@ local function tick()
 	W.After(CHK.LOOK_TICK, tick)
 end
 
--- The place of a name of this faction's walk (nil: not one of ours).
+-- The place of a name of this faction's walk (nil: not one of ours). (Hailstone) Asked many times a look: the names are made once.
+local placeBy, placeN = {}, nil -- [faction letter] = { [lower name] = place }, made for so many names
 function Mod.indexOf(name)
 	local n = lower(name)
 	if not n then return nil end
-	for i = 1, CHK.PLACES do
-		local m = Mod.Name(i)
-		if m:lower() == n then return i end
+	local f = myFaction()
+	local by = placeBy[f]
+	if not by or placeN ~= CHK.PLACES then
+		if placeN ~= CHK.PLACES then placeBy, placeN = {}, CHK.PLACES end
+		by = {}
+		for i = CHK.PLACES, 1, -1 do by[Mod.Name(i, f):lower()] = i end
+		placeBy[f] = by
 	end
-	return nil
+	return by[n]
 end
 
 -- Net.Base: a join of ours did not take CHK.JOIN_GAP-ish s after it was sent. With room in the list (counted) and no

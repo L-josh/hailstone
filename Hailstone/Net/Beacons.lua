@@ -674,6 +674,7 @@ function Mod.askMage(key, addr) return Reach.ask(key, addr, now()) end
 function Reach.askTold(key, t)
 	if W.net.cantSend or (TransportMod.kRoom and not TransportMod.kRoom()) then return false end
 	if Reach.queued(key, t) then return true end
+	if not (W.UI and W.UI.IsShown and W.UI.IsShown()) and Reach.mostly(t) then return false end -- (Hailstone: listed already; asked when the window opens)
 	local n = 0
 	for k, row in pairs(Reach.wait) do if row.told and Reach.queued(k, t) then n = n + 1 end end
 	if n >= NETK.REACH_QUEUE then return false end

@@ -1953,11 +1953,12 @@ end
 -- The rider's cold Q (joined: the game has just let her in, so one that came back before goes at once). Returns whether one went.
 function Mod.coldAsk(joined)
 	if not Mod.on() or Mod.tester() or Mod.role() ~= "rider" then return false end
-	if not recent(S.uiAt, now()) then return false end -- (a courier with her window shut is not looking for a ride)
+	local once = not recent(S.uiAt, now())
+	if once and not (W.AskOnce and W.AskOnce()) then return false end -- (a courier with her window shut is not looking for a ride; Net.Keep: one question after the login)
 	if not (W.OnNetwork and W.OnNetwork()) or silenced() then return false end
 	-- (only on the name her plan holds: never on one she is leaving, whose echo would also clear its leave tries)
 	local here = lower(W.CHANNEL)
-	if listsAnyone() and not firstFew(here, now()) then return false end
+	if listsAnyone() and not (once and not S.cold and listsFew()) and not firstFew(here, now()) then return false end
 	if not here or S.leaving[here] or not planned(here) then return false end
 	local t, c = now(), S.cold
 	-- (a cold request belongs to its name: one moved off a silent name, by savedQuiet or her cold echo, asks afresh on the
@@ -1989,6 +1990,7 @@ function Mod.coldAsk(joined)
 	c.firstAt = c.firstAt or t
 	c.crowd = c.crowd or othersAsked(c.name, t - K.PUBLIC_NEAR)
 	S.cold, S.askedOn[c.name] = c, t
+	Mod.askedAt = t
 	S.stats.coldAsks = S.stats.coldAsks + 1
 	say("cold_ask", c.tries .. " " .. tostring(c.name))
 	if c.tries == 1 then W.Safe("cold whispers", function() Mod.coldWhispers() end) end

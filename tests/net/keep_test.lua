@@ -52,6 +52,59 @@ test("keep: the window was never open: everybody is listed after ten minutes, an
 	T.clean(w)
 end)
 
+-- every question of this player's own, on any way (names passed on to others are none)
+local function out(w, from, name)
+	local n = 0
+	for i = from + 1, #w.addonLog do local e = w.addonLog[i] if e.from == name and e.prefix == "WUBER" and tostring(e.text or e.msg or e.message):find("^Q~") then n = n + 1 end end
+	return n
+end
+
+test("keep: who used the window this week asks once after the login: everybody is there in a quarter of a minute, window shut", function()
+	local w = world()
+	local ds = theirs(w, 12)
+	local mark = #w.addonLog
+	local r = rider(w)
+	r.W.db.hailAt = r.env.time() - 3 * 86400
+	w:advance(15)
+	eq(count(r, ds), 12, "listed with the window shut")
+	ok(sent(w, mark, KAE) <= 2, "one question, a second try at most")
+	ok(out(w, mark, KAE) <= 8, "and few whispers, not one to each: " .. out(w, mark, KAE))
+	ok(out(w, mark, KAE) >= 1, "(they are counted)")
+	local then_ = out(w, mark, KAE)
+	w:advance(900)
+	eq(out(w, mark, KAE), then_, "never again")
+	eq(count(r, ds), 12, "and still all of them")
+	r:slash("/hail")
+	eq(r.W.Looking(), false, "nothing to wait for")
+	T.clean(w)
+end)
+
+test("keep: who has not used the window for weeks asks nothing", function()
+	local w = world()
+	theirs(w, 5)
+	local mark = #w.addonLog
+	local r = rider(w)
+	r.W.db.hailAt = r.env.time() - 20 * 86400
+	w:advance(120)
+	eq(sent(w, mark, KAE), 0, "said on Wuber's channel")
+	T.clean(w)
+end)
+
+test("keep: a list kept through a /reload is not asked for again", function()
+	local w = world()
+	local ds = theirs(w, 6)
+	local r = rider(w)
+	r.W.db.hailAt = r.env.time()
+	w:advance(60)
+	eq(count(r, ds), 6)
+	local mark = #w.addonLog
+	r = w:reload(r)
+	w:advance(60)
+	eq(sent(w, mark, KAE), 0, "said on Wuber's channel")
+	eq(count(r, ds), 6, "all still there")
+	T.clean(w)
+end)
+
 test("keep: opened right after the login: the window looks for Warlocks half a minute, once", function()
 	local w = world()
 	local ds = theirs(w, 5)
