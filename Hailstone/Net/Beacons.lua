@@ -698,6 +698,11 @@ end
 -- of those now, and of nobody else: not of a favourite, or of anybody I heard myself (so of no table question: only a listed driver
 -- gets one).
 function Mod.toldFirst(target, queue, at)
+	local keep = W.Mod("Net.Keep") -- (Hailstone: somebody looks at their place right now)
+	if keep.asks and keep.asks(W.Key(target) or "") then
+		while at > 1 and queue[at - 1].kind == "Q" and queue[at - 1].chan == "WHISPER" and not keep.asks(W.Key(queue[at - 1].target) or "") do at = at - 1 end
+		return at
+	end
 	local row = Reach.wait[W.Key(target) or ""]
 	if not (row and (row.back or row.told and row.first)) then return at end
 	while at > 1 do

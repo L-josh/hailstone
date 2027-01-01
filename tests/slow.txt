@@ -178,3 +178,6 @@ v297/turns_kept_test
 v297/turns_late_test
 v297/turns_muted_test
 v297/turns_second_test
+window/check_test
+window/zoom_test
+stories/closing_test

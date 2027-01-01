@@ -53,7 +53,7 @@ Hailstone = W -- the one global (also read by tests and by /dump)
 -- parse ignores it, every version gate (W.VerAtLeast) reads it as a.b.c. Only the CurseForge build
 -- says the plain number.
 W.VERSION = "2.9.33" -- the Wuber network version this engine speaks
-W.HAIL_VERSION = "1.0.2" -- the version players see
+W.HAIL_VERSION = "1.0.3" -- the version players see
 -- A TEST install (the build the maintainer looks at in the game before it is published) is marked by one toc line,
 -- "## X-Hailstone-Test-Build: 1", that tools/test-build.py writes into the installed Hailstone.toc only; the published zip
 -- never has it (tools/make_release_zip.py refuses one that does). W.VERSION stays the plain number, because Leylines

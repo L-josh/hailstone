@@ -10,7 +10,7 @@ local _, W = ...
 local Mod = W.Module("UI.Ride", { "UI.Kit", "UI.Map", "UI.Secure", "UI.Progress", "UI.Call", "UI.Want" })
 local K = W.Mod("UI.Kit")
 local UI, C, L = W.UI, W.UI.C, W.L
-local search, list, people, progress, want, block, spin, caller, head
+local search, list, people, progress, want, block, spin, caller, head, again
 local group, member, ask, leave
 local at -- the place that is open, or nil
 local seek -- "Looking for Warlocks" under a list that still fills
@@ -56,20 +56,19 @@ function UI.Offers(text, kinds)
 		o.tie = rank(o.key)
 		if fits(o) and (not kinds or kinds[o.kind]) then out[#out + 1] = o end
 	end
-	local function warlock(d, past)
-		if d.key ~= me and W.Str(d.dest) and d.dest ~= "" and not W.AlreadyAt(d.dest, d) then
-			add({ kind = "summon", id = d.key .. ">" .. d.dest, key = d.key, name = d.name, place = d.dest, price = d.price, state = d.state, trips = W.Int(d.trips), wait = d.wait == true, past = past })
+	local function warlock(d)
+		if d.key ~= me and not (W.Silent and W.Silent(d.key)) and W.Str(d.dest) and d.dest ~= "" and not W.AlreadyAt(d.dest, d) then
+			add({ kind = "summon", id = d.key .. ">" .. d.dest, key = d.key, name = d.name, place = d.dest, price = d.price, state = d.state, trips = W.Int(d.trips), wait = d.wait == true })
 		end
 	end
 	for _, d in ipairs(W.DriversSorted()) do warlock(d) end
-	for _, d in ipairs(UI.IsShown() and W.Recalled and W.Recalled() or {}) do warlock(d, true) end -- (known from before, being asked)
 	for _, o in ipairs(W.Ports.List()) do
 		o.id = o.key .. ">" .. o.place
 		if not W.SamePlace((W.DestHere()), o.place) then add(o) end
 	end
 	if W.Heard and W.Heard.On() then
 		for _, h in ipairs(W.Heard.List()) do
-			if h.place and h.key ~= me and not W.AlreadyAt(h.place) then
+			if h.place and h.key ~= me and not W.AlreadyAt(h.place) and not (W.Silent and W.Silent(h.key, h.at)) then
 				add({ kind = "chat", id = h.key .. ">" .. h.place, key = h.key, name = h.name, place = h.place, price = h.price, state = "open", asked = W.Heard.WasWhispered(h.key) })
 			end
 		end
@@ -146,7 +145,7 @@ local function standing(b)
 	if e and e.rose and GetTime() - e.rose < ROSE then return nil, "price" end
 	if W.BookPause(o.key) > 0 then return nil, "soon" end
 	if o.kind == "summon" then
-		local d = W.drivers[o.key] or W.Relist and W.Relist(o.key)
+		local d = W.drivers[o.key]
 		if not d then return nil, "gone" end
 		if d.dest ~= o.place or (tonumber(d.price) or 0) > o.price then return nil, "price" end
 	elseif o.kind == "portal" then
@@ -328,8 +327,20 @@ local function pinsFor(places, named)
 end
 
 function Mod.At() return at end
+-- Everybody listed at this place is asked whether they are still there.
+local function checkPlace(pressed)
+	local list = {}
+	for _, o in ipairs(UI.Offers(nil, { summon = true, chat = true })) do
+		if W.SamePlace(o.place, at) then
+			local d = W.HeardDriver(o.key)
+			list[#list + 1] = { key = o.key, addr = d and d.addr or o.name, chat = o.kind == "chat" or nil }
+		end
+	end
+	W.CheckPlace(list, pressed)
+end
 function Mod.OpenPlace(name)
 	at = name
+	if name then checkPlace() end
 	if name then
 		search:ClearFocus()
 		local keys = {}
@@ -376,6 +387,16 @@ local function build(f)
 	block = K.Text(f, "GameFontRed", nil, nil, 280, "CENTER")
 	block:SetPoint("TOP", 0, -16)
 	head = UI.BackHead(f, -24, function() Mod.OpenPlace(nil) end)
+	head:SetWidth(262)
+	again = K.IconButton(f, 20, "UI-RefreshButton", "Interface\\Buttons\\UI-RefreshButton", function()
+		checkPlace(true)
+		UI.Refresh(true)
+	end, L["Refresh"])
+	again:SetPoint("TOPRIGHT", -14, -14)
+	again.spin = CreateFrame("Frame", nil, f, "LoadingSpinnerTemplate")
+	again.spin:SetSize(48, 48)
+	again.spin:SetScale(0.5)
+	again.spin:SetPoint("CENTER", again, "CENTER")
 	list = K.List(f, 4, -50, 300, 432, 48, placeRow, fillPlace)
 	people = K.List(f, 4, -56, 300, 406, 58, UI.PersonRow, UI.FillPerson)
 	want = UI.WantPanel(f)
@@ -412,7 +433,7 @@ local function build(f)
 	leave:Set(L["Leave group"], true)
 	progress = UI.Progress(f)
 	caller = UI.CallPanel(f)
-	Mod.list, Mod.people, Mod.search, Mod.want = list, people, search, want
+	Mod.list, Mod.people, Mod.search, Mod.want, Mod.again = list, people, search, want, again
 end
 
 local function refresh()
@@ -436,6 +457,9 @@ local function refresh()
 	ask:Set(L["Call a Warlock"], not follows)
 	search:SetShown(free and not at)
 	head:SetShown(free and at ~= nil)
+	local busy = W.Checking()
+	again:SetShown(free and at ~= nil and not busy)
+	again.spin:SetShown(free and at ~= nil and busy)
 	list:SetShown(on and not at)
 	people:SetShown(on and at ~= nil)
 	block:SetText(on and W.InCombat() and L["In combat"] or "")

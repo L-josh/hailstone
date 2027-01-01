@@ -577,7 +577,6 @@ function Mod.expire()
 	for key, d in pairs(W.drivers) do
 		if not lives(d, t, NETK) and not (keepFar and keepFar(d, t)) then
 			W.drivers[key] = nil
-			W.Mod("Net.Keep").lapsed(key, d)
 			if W.FindLog then W.FindLog.Dropped(key) end
 			gone = true
 		end

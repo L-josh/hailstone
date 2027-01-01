@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 (2027-01-01)
+
+- Opening a place checks who is still there. Warlocks who logged off or closed leave the list within seconds.
+- A refresh button beside the place checks again.
+- Opening the window no longer brings back Warlocks who had already left the list.
+
 ## 1.0.2 (2027-01-01)
 
 - The mouse wheel zooms the map; hold the left button to move it. More names show when you are close.

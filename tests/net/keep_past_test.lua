@@ -1,4 +1,4 @@
--- Warlocks this client cannot hear lapse with the window shut; the window shows them at once all the same (Net.Keep, W.Recall).
+-- Warlocks this client cannot hear lapse with the window shut; opening it asks them, and only an answer lists them again (Net.Keep).
 local T = ...
 local test, eq, ok = T.test, T.eq, T.ok
 local KAE = "Kaelin Reed"
@@ -46,58 +46,22 @@ local function mostlyUnheard(w)
 	r:slash("/hail")
 	return r, ds
 end
-local function shown(r, ds)
-	local n = count(r, ds)
-	return n + #r.W.Recalled()
-end
 
-test("keep: twenty minutes later the window shows everybody at once, and the answers bring them back", function()
+test("keep: who lapsed with the window shut is not listed by opening it, only by their own answer, and that is soon there", function()
 	local w = world()
 	local r, ds = mostlyUnheard(w)
-	w:advance(1200)
-	eq(count(r, ds), 3, "nine have lapsed")
-	eq(#r.W.Recalled(), 0, "and are nowhere while it is shut")
-	r.W.Recall() -- (the window opens)
-	eq(shown(r, ds), 12, "at once")
+	w:advance(600)
+	for i = 8, 12 do w:logout(ds[i]) end
+	w:advance(700)
+	eq(count(r, ds), 3, "only whom this client hears")
 	r:slash("/hail")
-	for s = 1, 40 do
-		w:advance(1)
-		eq(shown(r, ds), 12, "second " .. s)
+	local s = 0
+	while count(r, ds) < 7 and s < 60 do
+		w:advance(1) s = s + 1
+		for i = 8, 12 do eq(r.W.drivers[r.W.Key(ds[i].player.name)], nil, "who left is never back") end
 	end
-	eq(count(r, ds), 12, "listed by their own word again")
-	eq(#r.W.Recalled(), 0, "nobody is left over")
+	eq(count(r, ds), 7, "everybody who is there")
+	print("      all there after " .. s .. " s")
+	ok(s <= 15, "after " .. s .. " s")
 	T.clean(w)
-end)
-
-test("keep: who said goodbye or is long gone is not shown again; who left without a word for half a minute at most", function()
-	local w = world()
-	local r, ds = mostlyUnheard(w)
-	w:advance(1000)
-	local quiet, bye = ds[12], ds[11]
-	local K = r.W.Mod("Net.Keep")
-	K.forget(r.W.Key(bye.player.name)) -- (the goodbye itself: Net.Inbox)
-	for _, c in ipairs({ quiet, bye }) do w:logout(c) end
-	r.W.Recall()
-	eq(shown(r, ds), 11, "all but the one who said goodbye")
-	r:slash("/hail")
-	w:advance(35)
-	eq(shown(r, ds), 10, "the quiet one is gone too")
-	r:slash("/hail")
-	w:advance(1850)
-	r.W.Recall()
-	eq(#r.W.Recalled(), 0, "after half an hour nobody is shown on old word")
-	T.clean(w)
-end)
-
-test("keep: one shown on old word is booked like any other", function()
-	local w = world()
-	local r, ds = mostlyUnheard(w)
-	w:advance(1200)
-	r.W.Recall()
-	local d = r.W.Recalled()[1]
-	ok(d and not r.W.drivers[d.key], "not in the list proper")
-	eq(r.W.Relist(d.key), d, "taken in by the click")
-	ok(r.W.RequestRide(d.key), "asked")
-	w:advance(5)
-	ok(r.W.ride and r.W.ride.driverKey == d.key and r.W.ride.state ~= "requested", "and answers: " .. tostring(r.W.ride and r.W.ride.state))
 end)

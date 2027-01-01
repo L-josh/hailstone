@@ -203,7 +203,6 @@ local function build()
 
 	win:SetScript("OnShow", function()
 		solid()
-		if W.Recall then W.Recall() end -- (before the list is drawn)
 		W.Sound("open")
 		UI.SelectTab(UI.state.tab)
 		W.Fire("FOLD", false)

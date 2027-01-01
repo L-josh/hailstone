@@ -219,7 +219,6 @@ W.On("CHAT_MSG_ADDON", function(prefix, text, chan, sender, _, _, localID, chanN
 	if kind == "D" then
 		heardBeacon(addr, name, key, f, proto, chan, viaComm, viaOwn)
 	elseif kind == "X" then
-		W.Mod("Net.Keep").forget(key)
 		if W.drivers[key] then
 			W.drivers[key] = nil
 			W.Fire("DRIVERS")

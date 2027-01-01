@@ -4,12 +4,12 @@
 --   the window in the last week asks once after a login (W.AskOnce): one short line, answered by two Warlocks with the whole list.
 --   Nobody else sends anything. A /reload keeps the list: each Warlock's last own word is saved at logout and heard
 --   again after it, as old as it was, so it leaves the list when it would have.
---   Most Warlocks speak on a channel this client is not in: whom only a whisper told of lapses after eleven minutes though still
---   there. They are remembered, and the window shows them the moment it opens, beside W.drivers and never in it: its questions go
---   out as always, and whom no answer brings back within K.PROVE s is gone. Only a booking puts one into W.drivers (W.Relist).
+--   Who logs off or closes unheard stays listed for up to eleven minutes. So a place that is opened has everybody in it asked, by
+--   the silent question an open Warlock answers with their offer (W.CheckPlace): the game says who is offline, and who does not
+--   answer twice is not shown (W.Silent) until they speak again.
 --   W.Looking: whether Warlocks are still coming in, for the sign in the window.
--- API: W.Looking, W.AskOnce, W.Recall, W.Recalled, W.Relist
--- Internals: K, save, restore, lapsed, forget
+-- API: W.Looking, W.AskOnce, W.CheckPlace, W.Checking, W.Silent
+-- Internals: K, save, restore, asks
 -- Uses: Net.Base, Net.Beacons (heardBeacon, noteOnline), Net.ChannelScale (lives: keptAt)
 -- Events: listens On PLAYER_LOGOUT; W.OnLogin
 -- Test: tests/net/keep_test.lua
@@ -31,8 +31,13 @@ local K = {
 	USED = 7 * 86400, -- s: who opened the window this lately asks after a login
 	ASK = 30,       -- s after coming into the channel in which that question may go
 	ANSWERED = 10,  -- s after it in which the answers are in
-	PAST = 1800,    -- s since their last word in which a lapsed one is shown again
-	PROVE = 30,     -- ... for so many s after the window opened
+	SURE = 60,      -- s: whose own word is no older needs no question when their place is opened
+	SURE_NOW = 5,   -- ... when the button is pressed
+	REPLY = 6,      -- s an answer may take once the question has left
+	TRIES = 2,      -- questions before silence counts
+	WAITING = 3,    -- of them in the outbox at once: it is not theirs alone
+	MINUTE = 24,    -- questions in any 60 s
+	GIVE_UP = 60,   -- s after which one that never got out is let go, unjudged
 }
 Mod.K = K
 
@@ -73,55 +78,87 @@ function W.Looking()
 end
 
 ---------------------------------------------------------------------------
--- Lapsed with the window shut
+-- A place is opened: who is still there?
 ---------------------------------------------------------------------------
 
-local past = {}   -- [key] = { d = their row, at = their last word }
-local opened      -- when the window opened, until K.PROVE s after it
-function Mod.forget(key) past[key] = nil end
+local asks, order = {}, {}  -- [key] = { addr, since, n = questions so far, at = the last one, chat = only the game's "offline" counts }
+local silent = {}           -- [key] = when their silence was settled
+local sent, ticking = {}, false
+function Mod.asks(key) return asks[key] ~= nil end
 
--- Net.Rings: this row lapses now (nobody said goodbye, no whisper bounced).
-function Mod.lapsed(key, d)
-	local at = num(d.keptAt == d.heard and d.saidAt or d.heard)
-	if d.told or not at or W.UI and W.UI.IsShown and W.UI.IsShown() then return end -- (hearsay; or asked, and no answer)
-	if d.via == "CHANNEL" and now() - at >= K.LIFE then return end -- (I am where they speak, and they no longer do; sooner: I left there)
-	past[key] = { d = d, at = at }
+-- Their own last word (nobody else's about them).
+local function word(key)
+	local d = W.HeardDriver(key)
+	return d and not d.told and num(d.heard) or nil
 end
 
-local function holds(key, e, t)
-	return t - e.at <= K.PAST and (BaseMod.fb.bounceAt[key] or -1e9) < e.at
+-- Not to be shown: asked, no answer, and not a word since. heard: of a line in chat, when it came.
+function W.Silent(key, heard)
+	local fb = BaseMod.fb
+	if heard then return (fb.bounceAt[key] or -1e9) > heard end
+	local at = silent[key]
+	if at and (word(key) or -1e9) > at then silent[key], at = nil, nil end
+	return at ~= nil
 end
+function W.Checking() return next(asks) ~= nil end
 
--- The window opens.
-function W.Recall()
-	local t = now()
-	for key, e in pairs(past) do if W.drivers[key] or not holds(key, e, t) then past[key] = nil end end
-	opened = next(past) ~= nil and t or nil
-end
-
--- Those to show beside W.drivers now.
-function W.Recalled()
-	local out, t = {}, now()
-	if not opened then return out end
-	if t - opened >= K.PROVE then
-		past, opened = {}, nil
-		return out
+local function check()
+	ticking = false
+	local t, fb, out, changed = now(), BaseMod.fb, 0, false
+	while sent[1] and t - sent[1] >= 60 do table.remove(sent, 1) end
+	for i = #order, 1, -1 do
+		local key = order[i]
+		local a = asks[key]
+		local left = a.at and (fb.whispered[key] or -1) >= a.at and fb.whispered[key]
+		local over = (fb.bounceAt[key] or -1) >= a.since or not a.chat and (word(key) or -1) >= (a.at or a.since)
+			or a.chat and left and t - left >= K.REPLY or t - a.since >= K.GIVE_UP
+		if not over and not a.chat and left and t - left >= K.REPLY then
+			if a.n < K.TRIES then a.at = nil
+			else
+				silent[key], over = t, true
+				if W.FindLog then W.FindLog.Dropped(key) end
+			end
+		end
+		if over then
+			asks[key], changed = nil, true
+			table.remove(order, i)
+		elseif a.at and not left then out = out + 1 end
 	end
-	for key, e in pairs(past) do
-		if not W.drivers[key] and not W.IsHidden(key) and holds(key, e, t) then out[#out + 1] = e.d end
+	if W.net.cantSend or W.RideActive() then asks, order = {}, {} end -- (nothing goes out, or the booked one comes first)
+	for _, key in ipairs(order) do
+		local a = asks[key]
+		if out >= K.WAITING or #sent >= K.MINUTE then break end
+		if not a.at then
+			a.at, a.n = t, a.n + 1
+			if W.SendTo(a.addr, "Q", unpack(BeaconsMod.qArgs())) then
+				out, sent[#sent + 1] = out + 1, t
+				fb.qAt[key], fb.qAddr[key] = t, a.addr -- (no round asks them again on top)
+			else a.at, a.n = nil, a.n - 1 end
+		end
 	end
-	return out
+	if changed then W.Fire("DRIVERS") end
+	if next(asks) then
+		ticking = true
+		W.After(0.5, check)
+	end
 end
 
--- One of them is booked: a row like any other, for as long as an answer takes.
-function W.Relist(key)
-	local t, e = now(), past[key]
-	if not opened or not e or W.drivers[key] or not holds(key, e, t) then return W.drivers[key] end
-	local d = e.d
-	d.saidAt, d.heard = e.at, t - K.LIFE + K.PROVE
-	d.keptAt = d.heard
-	W.drivers[key] = d
-	return d
+-- list: { { key, addr, chat }, ... } in the order they are shown. again: the button.
+function W.CheckPlace(list, again)
+	if W.net.cantSend or W.RideActive() then return end
+	local t, fb = now(), BaseMod.fb
+	asks, order = {}, {} -- (the place before is of no interest any more)
+	for _, e in ipairs(list) do
+		local heard = word(e.key)
+		local off = fb.bounceAt[e.key]
+		if off and not e.chat and BaseMod.away(e.key, t) and (heard or -1) < off then silent[e.key] = off -- (known to be offline)
+		elseif heard and t - heard < (again and K.SURE_NOW or K.SURE) or asks[e.key] then -- (sure)
+		elseif not e.chat or again or not fb.whispered[e.key] or t - fb.whispered[e.key] > K.SURE then
+			asks[e.key] = { addr = e.addr, since = t, n = 0, chat = e.chat }
+			order[#order + 1] = e.key
+		end
+	end
+	if next(asks) and not ticking then check() end
 end
 
 ---------------------------------------------------------------------------
