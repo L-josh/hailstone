@@ -29,7 +29,7 @@ local function solid()
 	win:SetAlpha(1)
 end
 local function fading(dt)
-	if win:IsMouseOver() == true then
+	if win:IsMouseOver() == true or UI.Map.Dragging() then
 		if not UI.OverCard() then fade.goal, fade.away, fade.been = 1, 0, true end -- (a card over the window: the window stays as it is)
 	elseif not fade.been or W.db.fadeWindow == false or typing() then
 		fade.goal, fade.away = 1, 0
@@ -214,6 +214,7 @@ local function build()
 		local s = screens[UI.state.tab]
 		if s and s.hide then W.Safe("hide", s.hide) end
 		for _, one in pairs(screens) do if one.fresh and one.frame then W.Safe("fresh", one.fresh) end end
+		UI.Map.Whole()
 		W.Fire("FOLD", true)
 		UI.PlaceCards()
 		UI.Strip()
@@ -242,6 +243,7 @@ function UI.SelectTab(name)
 		end
 	end
 	if name == "Options" and UI.state.tab ~= name then Mod.before = UI.state.tab end
+	local turned = UI.state.tab ~= name
 	UI.state.tab = name
 	if name == "Options" then Mod.cog.tex:SetVertexColor(1, 0.82, 0) else Mod.cog.tex:SetVertexColor(1, 1, 1) end
 	if not new.frame then
@@ -257,6 +259,7 @@ function UI.SelectTab(name)
 	Mod.lay(new)
 	UI.Map.Hover()
 	UI.Map.onPin, UI.Map.onPinClick, UI.Map.focus = nil, nil, nil
+	if turned then UI.Map.Whole() end
 	for _, t in ipairs(tabs) do t:Paint(t.name == name) end
 	if win:IsShown() then
 		if new.show then W.Safe("show " .. name, new.show) end

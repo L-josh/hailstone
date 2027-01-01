@@ -131,7 +131,7 @@ function V.Give(up)
 	count(t.key, W.myKey, up and true or false)
 	pending = { up = up, name = t.name, at = now() }
 	say()
-	if t.kind == "summon" and W.ride and W.ride.id == t.id then W.Rate(up and 5 or 1) end
+	if t.kind == "summon" then W.Rate(up and 5 or 1, t.id) end
 	fire("given")
 	return true
 end

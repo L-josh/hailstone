@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2027-01-01)
+
+- The mouse wheel zooms the map; hold the left button to move it. More names show when you are close.
+- A place shows its zone under its name.
+- A paid trip closes by itself. No need to press Done.
+
 ## 1.0.1 (2026-12-31)
 
 - The window fades when the mouse leaves it, so you see where you walk. A setting turns that off.

@@ -128,7 +128,7 @@ story("a Warlock hires two clickers for 1g each, summons for 5g and pays them, b
 	end
 	never(d, "^Pay  1|T") never(d, "^Ina Clicks$") never(d, "^Joss Clicks$")
 	P.gold(d, 530000) P.gold(a, 510000) P.gold(b, 510000) P.gold(r, 450000)
-	press(r, "^Done$")
+	never(r, "^Done$") -- (paid: it put itself away)
 	press(d, "^Stop$")
 	w:advance(2)
 	mustSee(d, "^Start$")

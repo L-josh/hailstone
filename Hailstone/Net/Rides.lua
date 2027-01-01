@@ -810,8 +810,10 @@ end
 
 -- Rates the ride 1-5 stars (once, after arrival): whispers T and keeps the stars with the
 -- saved trip. Returns whether it was sent.
-function W.Rate(stars)
+local ratedRide -- (Hailstone) the last paid one put away without a thumb yet
+function W.Rate(stars, id)
 	local r = W.ride
+	if id and (not r or r.id ~= id) then r = ratedRide and ratedRide.id == id and ratedRide or nil end -- (put away before the thumb)
 	stars = localInt(stars)
 	if not r or r.rated or not stars or r.unpaid or r.crewRide then return false end -- unpaid or crew: nothing to rate
 	local rank = RANK[r.state]
@@ -829,7 +831,7 @@ function W.Rate(stars)
 	end
 	if trip then trip.stars = stars end
 	W.SendTo(r.addr, "T", r.id, stars)
-	fireRide(r)
+	if r == W.ride then fireRide(r) end
 	return true
 end
 
@@ -847,6 +849,7 @@ function W.ClearRide()
 	local r = W.ride
 	if type(r) == "table" and r.baller == true and not r.ballerPaid and r.ballerTipUntil then tipRide = r end
 	if owes(r) then owedRide = r end
+	if type(r) == "table" and r.paid and not r.rated then ratedRide = r end
 	W.ride = nil
 	persist(nil)
 end

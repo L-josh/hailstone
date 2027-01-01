@@ -2,7 +2,7 @@
 -- Purpose: What is under way, as steps: a summon (W.ride), a portal (W.Ports.Trip) or a food order (Eats.MyOrder).
 -- API: UI.Journey() (ride or portal), UI.FoodJourney(), UI.Progress(side) -> panel with panel:Set(journey)
 -- journey: { id, icon, place, who, key, class, price, right, steps = {...}, at, detail, colour, cancel(sent), cancelMacro(), others() (after a no: the page to choose another),
---   act = { text, on, run }, over = title, brief = the title for the small bar, back(), scene }
+--   act = { text, on, run }, paid = all of it is done and paid (act then runs by itself after a moment), over = title, brief = the title for the small bar, back(), scene }
 
 local _, W = ...
 local Mod = W.Module("UI.Progress", { "UI.Kit", "UI.Map", "UI.Secure" })
@@ -180,6 +180,7 @@ local function summon(r)
 		if r.unpaid then j.detail, j.colour = L["Not paid"], C.red
 		else j.right, j.detail, j.colour = "|A:common-icon-checkmark:16:16|a", L["Paid"], C.green end
 		j.act = { text = L["Done"], on = true, run = away }
+		j.paid = not r.unpaid
 	end
 	if j.at < 3 or j.at == 3 and not (r.tookBox or r.summonAccepted) then
 		j.cancelMacro = function() return W.CancelMacro() end
@@ -259,6 +260,7 @@ local function portal(t)
 		j.detail, j.need = L["Click the portal"], true
 	elseif t.state == "done" then
 		j.act = { text = L["Done"], on = true, run = function() W.Ports.Clear() UI.Refresh(true) end }
+		j.paid = paid and over == 0
 		if not paid then j.detail, j.colour = L["Not paid"], C.red end
 	end
 	if paid then j.right = "|A:common-icon-checkmark:16:16|a" end
@@ -328,6 +330,7 @@ function UI.FoodJourney()
 	elseif o.state == "delivered" then
 		j.act = { text = L["Done"], on = true, run = away }
 		j.right = "|A:common-icon-checkmark:16:16|a"
+		j.paid = (o.paid or 0) == (o.fee or 0)
 		if (o.paid or 0) > o.fee then j.detail, j.colour = W.Lf("%s too much", K.Money(o.paid - o.fee)), C.red end
 	else
 		j.over, j.back = L[OVER[o.state] or "Cancelled"], away
@@ -346,9 +349,20 @@ W.Listen("RIDE_MOVED", function(r) if type(r) == "table" and r.dest then UI.Toas
 
 -- One sound when a step needs me, one when it falls through, whichever screen is up.
 local told
+-- Done and paid: it puts itself away after a moment, so nobody has to press Done.
+local PAID_FOR = 5
+local paidId, paidAt
+local function putAway(id, run)
+	if id ~= paidId then paidId, paidAt = id, W.Now() end
+	if id and W.Now() - paidAt >= PAID_FOR then
+		paidId = nil
+		run()
+	end
+end
 W.OnLogin(function()
 	W.Every(1, function()
 		local j = UI.Journey() or UI.FoodJourney()
+		if j and j.paid and not j.over then putAway(j.id, j.act.run) else putAway(UI.CallPaid()) end
 		local now = j and (j.over and "over" or j.need and "need") and j.id .. (j.over and "over" or j.need and "need" .. j.at) or nil
 		if now and now ~= told then W.Sound(j.over and "alert" or "found") end
 		told = now or told

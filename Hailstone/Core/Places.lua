@@ -370,7 +370,7 @@ local AREA = {
 	["Camp Taurajo"] = 378, ["Summit of Eternity"] = 16849, ["Tainted Foothills"] = 16853, ["City of Dalaran"] = 16544, ["Alcaz Prison"] = 2079,
 	["Blackmaw Hold"] = 1216, ["Excavation Site: Wetlands"] = 16732, ["Krol'dok Stronghold"] = 17780, ["Ruins of Lordaeron"] = 153,
 	["The Hall of Thanes"] = 16919, ["The Shaper's Terrace"] = 16985, ["Ragefire Chasm"] = 2437, ["Stormwind Stockade"] = 717, ["The Deadmines"] = 1581,
-	Valanaar = 16638,
+	Valanaar = 16638, Moonglade = 493,
 }
 local areaNames = {}
 local function areaName(name)

@@ -6209,6 +6209,27 @@ function Client:drag(f, dx, dy, at)
 	w.hardware = nil
 end
 
+-- The left button goes down at a point, the mouse moves by dx, dy in a few frames, the button comes up. The frame that took the press
+-- hears OnMouseUp, and OnClick if it is a button the mouse is still on. Returns that frame. keep: the button stays down.
+function Client:dragMouse(x, y, dx, dy, keep)
+	local f = self:moveMouse(x, y)
+	if not f then error("dragMouse: nothing takes the mouse there", 2) end
+	self.held = "LeftButton"
+	runScript(f, "OnMouseDown", "LeftButton")
+	for i = 1, 5 do
+		local sc = H.effScale(self.env.UIParent) or 1
+		self.cursorX, self.cursorY = (x + dx * i / 5) * sc, (y + dy * i / 5) * sc
+		self.world:advance(0.05)
+	end
+	if keep then return f end
+	self.held = nil
+	runScript(f, "OnMouseUp", "LeftButton")
+	local on = self:frameAt(x + dx, y + dy)
+	if on == f and S[f].otype == "Button" then self:runClick(f, "LeftButton", false) end
+	self:moveMouse(x + dx, y + dy)
+	return f
+end
+
 -- every visible text now (for messages in failing tests)
 function Client:visibleTexts()
 	local out = {}
@@ -6692,7 +6713,7 @@ function World:addClient(name, opts)
 	env.IsControlKeyDown = function() return client.mods.ctrl == true end
 	env.IsAltKeyDown = function() return client.mods.alt == true end
 	env.IsModifierKeyDown = function() return client.mods.shift or client.mods.ctrl or client.mods.alt or false end
-	env.IsMouseButtonDown = function() return false end
+	env.IsMouseButtonDown = function(b) return client.held ~= nil and (b == nil or b == client.held) end
 	env.GetCurrentKeyBoardFocus = function()
 		local e = client.focusedEdit
 		return e and S[e] and S[e].focus and e or nil
@@ -6856,7 +6877,7 @@ function World:addClient(name, opts)
 			return n == "OpenMap" and env.OpenMapAPI ~= nil, true
 		end,
 		GetAddOnMetadata = function(n, field)
-			if field == "Version" then return H.OURS[n] and "1.0.1" or "1.4.0" end
+			if field == "Version" then return H.OURS[n] and "1.0.2" or "1.4.0" end
 			-- a test install's one toc line (tools/test-build.py); client.testBuild = true marks this window
 			if field == "X-Hailstone-Test-Build" and n == "Hailstone" and client.testBuild == true then return "1" end
 		end,

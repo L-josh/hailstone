@@ -1,6 +1,7 @@
 -- Module: UI.Map
 -- Purpose: The map in the window: both continents on one picture, places as flight pins, a ride as a flight line.
--- API: UI.Map.Build, Draw(scene), Hover(from, via, to), Focus, PlaceXY, ZoneXY, MeXY
+--   The wheel zooms at the mouse, the left button moves it.
+-- API: UI.Map.Build, Draw(scene), Hover(from, via, to), Focus, PlaceXY, ZoneXY, MeXY, Bring(point), Whole(), Dragging()
 -- scene: { pins = { { x, y, name, count, class, lit } }, me = {x, y}, lines = { { from, to, live } }, stone = 0..1 along the lines,
 --   bend = { x, y, icon } }; every point is { x, y } in parts of the map.
 
@@ -17,6 +18,9 @@ local W0, H0 = 1002, 668
 local clip, art, over, me, stone, bend
 local pins, lines, glow = {}, {}, {}
 local scale, ox, oy = 1, 0, 0
+local base, zoom = 1, 1 -- the scale of the whole map; how many times that it is now
+local STEP, MOST, NAMES = 1.25, 5, 2 -- a turn of the wheel; the nearest; from here on places without a Warlock have their names too
+local grab -- { x, y of the mouse, ox, oy } while the button is down
 local worldID
 
 ---------------------------------------------------------------------------
@@ -80,13 +84,93 @@ end
 
 local function px(p) return ox + p[1] * W0 * scale, -(oy + p[2] * H0 * scale) end
 
+-- The picture where ox, oy and zoom say, never past its edges.
+local function view()
+	local w, h = UI.SIZE.map - 4, UI.SIZE.body - 4
+	scale = base * zoom
+	ox = math.max(w - W0 * scale, math.min(0, ox))
+	oy = math.max(h - H0 * scale, math.min(0, oy))
+	art:SetScale(scale)
+	art:SetPoint("TOPLEFT", ox / scale, -oy / scale)
+	if M.scene then M.Draw(M.scene) end
+	if M.line then M.Glow() end
+end
+
+local function mouse()
+	local x, y = call(GetCursorPosition)
+	local s, l, t = clip:GetEffectiveScale(), W.Num(clip:GetLeft()), W.Num(clip:GetTop())
+	x, y = W.Num(x), W.Num(y)
+	if not (x and y and l and t) then return nil end
+	return x / s - l, t - y / s
+end
+
+local function wheel(_, d)
+	local x, y = mouse()
+	local to = math.max(1, math.min(MOST, zoom * STEP ^ d))
+	if not x or to == zoom then return end
+	if to < 1.01 then return M.Whole() end
+	local f = to / zoom
+	zoom, ox, oy = to, x - (x - ox) * f, y - (y - oy) * f
+	grab = nil
+	view()
+end
+
+-- All of it again.
+function M.Whole()
+	if not M.built then return end
+	zoom, grab = 1, nil
+	ox, oy = (UI.SIZE.map - 4 - W0 * base) / 2, 0
+	view()
+end
+
+-- A point that is out of sight, to the middle.
+function M.Bring(p)
+	if not p or zoom == 1 then return end
+	local w, h = UI.SIZE.map - 4, UI.SIZE.body - 4
+	local x, y = ox + p[1] * W0 * scale, oy + p[2] * H0 * scale
+	if x > 30 and x < w - 30 and y > 40 and y < h - 20 then return end
+	ox, oy = ox + w / 2 - x, oy + h / 2 - y
+	view()
+end
+
+function M.Dragging() return grab ~= nil and grab.moved == true end
+local function press(_, button)
+	if button ~= "LeftButton" then return end
+	M.dragged = nil
+	local x, y = mouse()
+	grab = x and { x = x, y = y, ox = ox, oy = oy } or nil
+end
+local function release(_, button)
+	if button ~= "LeftButton" then return end
+	M.dragged = M.Dragging() -- (the click that ends it picks no place)
+	grab = nil
+end
+local function drag()
+	if not grab then return end
+	if call(IsMouseButtonDown, "LeftButton") == false then grab = nil return end -- (let go where nothing told me)
+	local x, y = mouse()
+	if not x then return end
+	if not grab.moved and math.abs(x - grab.x) + math.abs(y - grab.y) < 5 then return end
+	if grab.moved and x == grab.lx and y == grab.ly then return end
+	grab.moved, grab.lx, grab.ly = true, x, y
+	ox, oy = grab.ox + x - grab.x, grab.oy + y - grab.y
+	view()
+end
+
 function M.Build(parent)
 	clip = CreateFrame("Frame", nil, parent)
 	clip:SetPoint("TOPLEFT", 2, -2)
 	clip:SetPoint("BOTTOMRIGHT", -2, 2)
 	clip:SetClipsChildren(true)
+	clip:EnableMouse(true)
+	clip:EnableMouseWheel(true)
+	clip:SetScript("OnMouseWheel", wheel)
+	clip:SetScript("OnMouseDown", press)
+	clip:SetScript("OnMouseUp", release)
+	clip:SetScript("OnUpdate", drag)
+	clip:SetScript("OnHide", function() grab = nil end)
 	M.area = clip
-	local w, h = UI.SIZE.map - 4, UI.SIZE.body - 4
+	local h = UI.SIZE.body - 4
 	art = CreateFrame("Frame", nil, clip)
 	worldID = WORLD
 	local layers = type(C_Map) == "table" and call(C_Map.GetMapArtLayers, WORLD)
@@ -97,11 +181,8 @@ function M.Build(parent)
 	local layer = type(layers) == "table" and layers[1]
 	local files = layer and call(C_Map.GetMapArtLayerTextures, worldID, 1)
 	if layer then W0, H0 = layer.layerWidth, layer.layerHeight end
-	scale = h / H0
-	ox, oy = (w - W0 * scale) / 2, 0
-	art:SetScale(scale)
+	base = h / H0
 	art:SetSize(W0, H0)
-	art:SetPoint("TOPLEFT", ox / scale, 0)
 	local sea = clip:CreateTexture(nil, "BACKGROUND", nil, -8)
 	sea:SetAllPoints()
 	sea:SetColorTexture(0.05, 0.09, 0.12, 1)
@@ -133,6 +214,7 @@ function M.Build(parent)
 	UI.StoneFace(stone)
 	stone:Hide()
 	M.built = true
+	M.Whole()
 end
 
 -- The summoning stone, the game's own mark for a summon. rim: in a round gold rim, as the minimap has them.
@@ -226,7 +308,9 @@ local function pinAt(i)
 		GameTooltip:Hide()
 		if M.onPin then M.onPin(self.pin, false) end
 	end)
-	p:SetScript("OnClick", function(self) if M.onPinClick then M.onPinClick(self.pin) end end)
+	p:SetScript("OnMouseDown", press)
+	p:SetScript("OnMouseUp", release)
+	p:SetScript("OnClick", function(self) if M.onPinClick and not (M.dragged or M.Dragging()) then M.onPinClick(self.pin) end end)
 	pins[i] = p
 	return p
 end
@@ -294,7 +378,7 @@ local function moveStone(p)
 		shownAt, goal = nil, nil
 		return
 	end
-	if goal and math.abs(goal[1] - p[1]) + math.abs(goal[2] - p[2]) < 0.0005 then return end
+	if goal and math.abs(goal[1] - p[1]) + math.abs(goal[2] - p[2]) < 0.0005 then return step(stone) end -- (the map may have moved)
 	from, goal, began = shownAt or p, p, GetTime()
 	stone:Show()
 	stone:SetScript("OnUpdate", step)
@@ -306,12 +390,19 @@ local function nameRoom(list)
 	local taken = {}
 	for i = 1, 2 * #list do -- the chosen place first: its name always stands
 		local pin = list[(i - 1) % #list + 1]
-		if not pin.class and (i <= #list) == (pin.lit == true) and (pin.lit or pin.named or not pin.dot) then
+		if not pin.class and (i <= #list) == (pin.lit == true) and (pin.lit or pin.named or not pin.dot or zoom >= NAMES) then
 			local x, y = px({ pin.x, pin.y })
 			local half = #(pin.label or "") * 4 + 4
 			pin.free = true
 			for _, t in ipairs(taken) do
 				if math.abs(t[1] - x) < half + t[3] and math.abs(t[2] - y) < 34 then pin.free = nil break end
+			end
+			if pin.dot and not pin.lit and not pin.named then -- nor under another icon, nor cut at the edge
+				if x < half or x > UI.SIZE.map - 4 - half or y > -26 then pin.free = nil end
+				for _, o in ipairs(pin.free and list or {}) do
+					local a, b = px({ o.x, o.y })
+					if o ~= pin and math.abs(a - x) < half + 4 and b - y > 4 and b - y < 30 then pin.free = nil break end
+				end
 			end
 			if pin.free then taken[#taken + 1] = { x, y, half } end
 		end
@@ -320,7 +411,10 @@ end
 
 function M.Draw(s)
 	if not M.built then return end
+	M.scene = s
+	local set = s.stone ~= nil and not M.moving
 	M.moving = s.stone ~= nil
+	if set and zoom ~= 1 then return M.Whole() end -- a trip starts: all of its way
 	nameRoom(s.pins or {})
 	me:SetShown(s.me ~= nil)
 	if s.me then me:SetPoint("CENTER", clip, "TOPLEFT", px(s.me)) end
@@ -359,6 +453,7 @@ function M.Hover(a, via, b)
 	elseif via and b then
 		list = { { via, b, true } }
 	end
+	M.line = #list > 0 and list or nil
 	drawLines(glow, list)
 	-- the line runs out to the place, as at a flight master
 	local sig = a and b and ("%.3f %.3f %.3f %.3f"):format(a[1], a[2], b[1], b[2]) or ""
@@ -375,6 +470,8 @@ function M.Hover(a, via, b)
 		if f >= 1 then self:SetScript("OnUpdate", nil) end
 	end or nil)
 end
+
+function M.Glow() drawLines(glow, M.line or {}) end
 
 function M.Focus(name)
 	M.focus = name

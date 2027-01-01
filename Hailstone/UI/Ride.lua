@@ -335,12 +335,13 @@ function Mod.OpenPlace(name)
 		local keys = {}
 		for _, o in ipairs(UI.Offers(nil, { summon = true })) do if W.SamePlace(o.place, name) then keys[#keys + 1] = o.key end end
 		W.Votes.Ask(keys)
+		UI.Map.Bring(UI.Map.PlaceXY(name))
 	end
 	hover()
 	UI.Refresh(true)
 end
 
--- The way back: a gold arrow and the name of the page. y: of its middle.
+-- The way back: a gold arrow and the name of the page, a smaller word under it if it has one. y: of its middle.
 function UI.BackHead(f, y, run)
 	local b = CreateFrame("Button", nil, f)
 	b:SetPoint("TOPLEFT", 4, y + 20)
@@ -351,6 +352,13 @@ function UI.BackHead(f, y, run)
 	K.Atlas(arrow, "common-icon-backarrow", "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up")
 	b.text = K.Text(b, "GameFontNormalLarge", nil, nil, 250)
 	b.text:SetPoint("LEFT", 38, 0)
+	b.under = K.Text(b, "GameFontHighlightSmall", nil, nil, 250, "LEFT", C.quiet)
+	b.under:SetPoint("LEFT", 38, -10)
+	function b:Say(text, under)
+		self.text:SetText(text)
+		self.under:SetText(under or "")
+		self.text:SetPoint("LEFT", 38, under and 6 or 0)
+	end
 	b:SetScript("OnEnter", function(self) self.text:SetTextColor(1, 1, 1) end)
 	b:SetScript("OnLeave", function(self) self.text:SetTextColor(1, 0.82, 0) end)
 	b:SetScript("OnClick", function()
@@ -452,7 +460,8 @@ local function refresh()
 		for _, o in ipairs(all) do
 			if W.SamePlace(o.place, at) then here[#here + 1], can = o, can or ready(o) end
 		end
-		head.text:SetText(W.PlaceLabel(at))
+		local p = W.ExactPlace(at)
+		head:Say(W.PlaceLabel(at), p and p.zone and W.PlaceLabel(p.zone) or nil)
 		list.bar:Hide()
 		people:Set(UI.Steady(people, here, at), "")
 		local to = UI.Map.PlaceXY(at)

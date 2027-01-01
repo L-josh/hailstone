@@ -128,6 +128,17 @@ if scene == "lock_open" then me.W.Drive.SetOpt("sell", true) print("open", me.W.
 w:advance(3)
 if scene == "ride_hover" then w:advance(15) me:hoverOn(me:findText("^Everlook$")[1]) w:advance(0.5) end
 if scene == "ride_faded" then w:advance(15) me:hoverOn(me:findText("^Everlook$")[1]) w:advance(1) me:moveMouse(5, 5) w:advance(2) end
+if scene:find("^ride_zoom") or scene == "ride_place" then
+	w:advance(15)
+	if scene ~= "ride_place" then
+		local at, a = UI.Map.PlaceXY("Booty Bay"), UI.Map.area
+		local s = a:GetHeight() / 668
+		local x, y = a:GetLeft() + a:GetWidth() / 2 + (at[1] - 0.5) * 1002 * s, a:GetTop() - at[2] * 668 * s
+		me:moveMouse(x, y)
+		for _ = 1, scene == "ride_zoom2" and 7 or 4 do me:wheel(x, y, 1) end
+	else me:clickOn(me:findText("^Blackrock Mountain$")[1]) end
+	w:advance(1)
+end
 if scene == "ask" then UI.Hide() me.W.Fire("DRIVE_OFFER", "Nyx Hollow", "") w:advance(1) end
 if scene == "strip" then UI.Hide() w:advance(2) end
 if scene == "card_job" then

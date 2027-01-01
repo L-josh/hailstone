@@ -607,7 +607,7 @@ story("r1 a Warlock open for riders who takes a call: the group is paid for once
 	eq(#w:whispersTo(CAM), 0, "still nothing")
 	P.open(d, "Earn")
 	never(d, "^Bob Helper$") never(d, "^Cam Helper$")
-	press(d, "^Done$")
+	w:advance(6) never(d, "^Done$") -- (paid: it put itself away)
 	eq(d.W.Drive.IsPaused(), false, "riders come again")
 	never(d, "^Cam Helper$")
 	trips(d, "^%+1|T") trips(c, "^%-1|T")

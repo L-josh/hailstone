@@ -217,6 +217,12 @@ function UI.CallWork()
 	return c, true, paid and L["Paid"] .. "  " .. K.Money(got) or wait == 0 and due > 0 and L["Not paid"] .. "  " .. K.Money(due - got) or wait == 0 and L["Everyone is here"]
 		or W.Lf("%d missing", wait) .. "  " .. K.Money(due), paid, due
 end
+-- All here and paid: the job's id and what ends it, or nil.
+function UI.CallPaid()
+	local c, inIt, _, paid = UI.CallWork()
+	if not (c and inIt and paid) or select(2, call.JobDue(c)) > 0 then return nil end
+	return c.id or c, function() call.EndJob() UI.OpenCall(nil) end
+end
 -- The Summon button on the bar.
 function UI.CallButton(parent, w, h)
 	local b = K.Button(parent, "", w, h)
@@ -313,6 +319,7 @@ function UI.CallJourney()
 		j.act = { text = L["Convert to party"], on = not W.InCombat(), run = function() call.BackToParty(true) UI.Refresh(true) end }
 	else
 		j.act = { text = L["Done"], on = true, run = function() call.Stop() UI.Refresh(true) end }
+		j.paid = wait == 0 and not none
 	end
 	if none then j.detail = L["Nothing to pay"]
 	elseif left <= 0 then j.detail, j.colour, j.right = L["Paid"], C.green, "|A:common-icon-checkmark:16:16|a" end
